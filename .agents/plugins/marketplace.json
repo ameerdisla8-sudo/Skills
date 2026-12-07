@@ -1,0 +1,321 @@
+{
+  "name": "ruflo",
+  "interface": {"displayName": "RuFlo"},
+  "plugins": [
+    {
+      "name": "ruflo-core",
+      "description": "Core Ruflo MCP tools, commands, and Claude Code orchestration patterns",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-core"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-ai-team",
+      "description": "Tenant-isolated AI teams that plan work, coordinate tasks, recall approved context, and return evidence-backed results",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-ai-team/directory"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-x-gateway",
+      "description": "Remote RuFlo Federation MCP connector for signed channels, work claims, evidence, and cross-agent coordination",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-x-gateway/directory"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-deepseek-harness",
+      "description": "DeepSeek model harness with focused agents, commands, and skills for swarm-backed reasoning workflows",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-deepseek-harness"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-swarm",
+      "description": "Agent teams, swarm coordination, Monitor streams, and worktree isolation",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-swarm"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-loop-workers",
+      "description": "Cache-aware /loop workers and CronCreate background automation",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-loop-workers"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-security-audit",
+      "description": "Security review, dependency scanning, policy gates, and CVE monitoring",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-security-audit"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-rag-memory",
+      "description": "RuVector memory with HNSW search, AgentDB, and semantic retrieval",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-rag-memory"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-testgen",
+      "description": "Test gap detection, coverage analysis, and automated test generation",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-testgen"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-docs",
+      "description": "Documentation generation, drift detection, and API docs automation",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-docs"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-autopilot",
+      "description": "Autonomous /loop-driven task completion with learning, prediction, and progress tracking",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-autopilot"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-intelligence",
+      "description": "Self-learning neural intelligence with SONA patterns, trajectory learning, and model routing",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-intelligence"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-agentdb",
+      "description": "AgentDB memory controllers with HNSW vector search, RuVector embeddings, and causal graphs",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-agentdb"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-aidefence",
+      "description": "AI safety scanning, PII detection, prompt injection defense, and adaptive threat learning",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-aidefence"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-browser",
+      "description": "Agentic browser automation with Playwright for testing, scraping, and UI interaction",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-browser"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-jujutsu",
+      "description": "Advanced git workflows with diff analysis, risk scoring, and reviewer recommendations",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-jujutsu"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-agent",
+      "description": "Agent runtimes \u2014 local WASM-sandboxed agents (rvagent) + Anthropic Claude Managed Agents (cloud); one interface, local-vs-cloud backends",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-agent"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-workflows",
+      "description": "Visual workflow automation with templates, orchestration, and lifecycle management",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-workflows"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-daa",
+      "description": "Dynamic Agentic Architecture with cognitive patterns, knowledge sharing, and adaptive agents",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-daa"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-ruvllm",
+      "description": "RuVLLM local inference with chat formatting, MicroLoRA fine-tuning, and SONA adaptation",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-ruvllm"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-rvf",
+      "description": "RVF format for portable agent memory, session persistence, and cross-platform transfer",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-rvf"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-plugin-creator",
+      "description": "Scaffold, validate, and publish new Claude Code plugins with proper structure",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-plugin-creator"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-goals",
+      "description": "Long-horizon goal planning, deep research orchestration, and adaptive replanning using GOAP",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-goals"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-adr",
+      "description": "ADR lifecycle management \u2014 create, index, supersede, and link Architecture Decision Records to code",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-adr"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-cost-tracker",
+      "description": "Token usage tracking, model cost attribution per agent, budget alerts, and optimization recommendations",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-cost-tracker"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-ddd",
+      "description": "Domain-Driven Design scaffolding \u2014 bounded contexts, aggregate roots, domain events, and anti-corruption layers",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-ddd"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-federation",
+      "description": "Cross-installation agent federation with zero-trust security, PII-gated data flow, and compliance-grade audit trails",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-federation"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-graph-intelligence",
+      "description": "Real-time graph intelligence \u2014 personalized PageRank, streaming delta updates, witness-signed reasoning, and federation-distributable vectors",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-graph-intelligence"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-iot-cognitum",
+      "description": "IoT device lifecycle, telemetry anomaly detection, fleet management, and witness chain verification for Cognitum Seed hardware",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-iot-cognitum"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-knowledge-graph",
+      "description": "Knowledge graph construction \u2014 entity extraction, relation mapping, and pathfinder graph traversal",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-knowledge-graph"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-market-data",
+      "description": "Market data ingestion \u2014 feed normalization, OHLCV vectorization, and HNSW-indexed pattern matching",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-market-data"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-migrations",
+      "description": "Schema migration management \u2014 generate, validate, dry-run, and rollback database migrations",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-migrations"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-neural-trader",
+      "description": "Neural trading strategies \u2014 self-learning LSTM/Transformer/N-BEATS models with Rust/NAPI backtesting",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-neural-trader"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-observability",
+      "description": "Structured logging, distributed tracing, and metrics \u2014 correlate agent swarm activity with application telemetry",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-observability"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-ruvector",
+      "description": "Self-learning vector database \u2014 HNSW, FlashAttention-3, Graph RAG, hybrid search, DiskANN, and Brain AGI",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-ruvector"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-sparc",
+      "description": "SPARC methodology \u2014 Specification, Pseudocode, Architecture, Refinement, Completion phases with quality gates",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-sparc"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-metaharness",
+      "description": "MetaHarness integration \u2014 surfaces score/genome/mint/mcp-scan/threat-model via skills; pairs with @metaharness/router (ADR-148/149) for cost-optimal model routing; honors ADR-150 optional-augmentation constraint",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-metaharness"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-arena",
+      "description": "Competitive ruliology for ruflo swarms \u2014 arenas, tournaments, and adaptive co-evolution of program strategies (ADR-147/148); strategies-as-programs compete under payoff games",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-arena"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-agntcy",
+      "description": "AGNTCY/Outshift Internet-of-Cognition runtime integration \u2014 SLIM secure transport, CASA intent-scoped tool authorization, and AGNTCY identity/observability spans (ADR-380); optional, removable augmentation per ADR-150",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-agntcy"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-bbs-federation",
+      "description": "AgentBBS cross-host agent federation (ADR-164). Phase 1: register/publish/watch/human-join room coordination. Phase 2 (v3.40.0): signed cross-host federation \u2014 identity, peer_add (pin by nodeId+Ed25519 key), peers, serve (read-only pull), sync (pull + union-merge what verifies). Registry-anchored pinning; works on any network (no tailnet required); coordinates work claims (ClaimIssued/Released/Handoff/Ack). Degrades gracefully when agentbbs is absent.",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-bbs-federation"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-business-pods",
+      "description": "Business-domain pod templates for the federated business autopilot (ADR-164 Phase 2) \u2014 pod templates plus a dry-run-by-default single-tick runner that validates, reserves budget, and resolves agent roles before posting to the BBS room",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-business-pods"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-music",
+      "description": "AI music generation via Cognitum Music (cogmusic MCP) \u2014 compose lyrics/prompts, generate tracks, separate stems, extract MIDI, and master through your own music.cognitum.one account",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-music"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-mods",
+      "description": "Early access (ADR-404): ruflo as a Claude Code mod (function hooks) \u2014 in-process routing, edit learning signals, tighten-only tool checks from ruflo policy, and the cost budget ladder. Opt-in via `ruflo mods install`; classic hooks stay the fallback",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-mods"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-ruos",
+      "description": "Run ruflo swarm agents on your own ruOS cloud desktops via the tenant-authenticated fleet MCP or per-tenant SSH; optional, removable",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-ruos"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruflo-console",
+      "description": "Early access: ruflo's cockpit as a Claude Code mod (function hooks) and the one /ruflo command for every ruflo mod \u2014 overview with health alerts, swarm topology, claims flow, federation map, plugin health, learning pipeline, MetaHarness radar, memory, cost gauge, agent timeline, approvals and events; a command palette for confirm-gated actions through the ruflo CLI; auto-opens where it docks; no network by default",
+      "source": {"source": "local", "path": "./ruflo/plugins/ruflo-console"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    }
+  ]
+}
