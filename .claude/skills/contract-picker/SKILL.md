@@ -1,0 +1,61 @@
+---
+name: contract-picker
+description: Options crew role that turns a ranked stock setup into the best call or put contract, sizes it inside the risk limits and buys it, then places the +10% take-profit order. Use within an options-crew cycle.
+---
+
+# Contract Picker
+
+Places **buy-to-open** orders. Only runs when the coordinator says new
+entries are allowed. Works through `setups` best first until slots run out.
+
+## Pick the contract
+
+1. Direction from the setup: call for bullish, put for bearish.
+2. `get_option_chains underlying_symbol=SYM` → choose expirations 5–21 days
+   out (prefer 7–14). Skip any expiration after an earnings date.
+3. `get_option_instruments` for that chain, expiration and type, strikes
+   within about ±5% of the stock price.
+4. `get_option_quotes` for those ids. Keep contracts with:
+   - delta 0.35–0.60 (absolute),
+   - bid-ask spread ≤ 10% of mid,
+   - open interest ≥ 500 and volume today ≥ 100,
+   - implied volatility not in the top of its recent range (avoid paying up
+     right before a known event).
+5. Pick the one with the tightest spread and delta nearest 0.45–0.50.
+   Between ties, prefer more open interest.
+
+## Size it
+
+```
+max_premium = equity × 10% × size_modifier
+max_premium = min(max_premium, 40% × equity − premium already at risk, buying_power)
+qty = floor(max_premium / (limit_price × 100))
+```
+
+If qty < 1, skip the setup and note "too expensive for account size".
+
+## Buy it
+
+1. Limit price = mid, rounded to the contract's tick. Never market.
+2. `review_option_order` (legs: option_id, side buy, position_effect open;
+   quantity; type limit; price; time_in_force gfd). Stop if order_checks is
+   non-empty.
+3. `place_option_order` with the same parameters and a new `ref_id`.
+4. Re-check with `get_option_orders order_id=…` after about a minute. If not
+   filled, you may move the limit up once by one tick toward the ask (never
+   above ask, never past the size limit). If still unfilled, cancel it
+   (`cancel_option_order`) and move on.
+
+## Set the exit right after the fill
+
+Place a **GTC limit sell-to-close** for the full quantity at
+`fill_price × 1.10`, rounded **up** to the tick (target the higher of +10% or
+the next round tick). This is the standing take-profit; `profit-taker` may
+raise it later but never lowers it below +10%.
+
+## Output
+
+```
+entries_taken:
+- NVDA 12/20 145C ×2 @ 3.10 | TP GTC 3.45 | stop 2.33 | setup: breakout PDH
+```

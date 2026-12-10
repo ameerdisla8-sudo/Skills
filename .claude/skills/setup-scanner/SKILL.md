@@ -1,0 +1,50 @@
+---
+name: setup-scanner
+description: Options crew role that finds the best stock setups (breakouts, pullbacks, breakdowns) for a directional options trade and ranks them. Use within an options-crew cycle or when asked for today's best stock setups.
+---
+
+# Setup Scanner
+
+Read-only, except it maintains the Robinhood watchlist `Crew Setups`.
+
+## Universe
+
+Liquid optionable stocks and ETFs: SPY, QQQ, IWM, AAPL, MSFT, NVDA, AMD,
+AMZN, META, GOOGL, TSLA, AVGO, NFLX, PLTR, COIN, JPM, XOM, plus the
+`news-watcher` ideas and the leaders of the strong (or weak) sectors from
+`market-researcher`. Drop anything in `blocked_symbols`.
+
+Optionally build a Robinhood scan with `create_scan` / `run_scan`
+(price > $20, avg volume > 2M, % change and relative volume filters) and add
+its top hits.
+
+## Setups (score each 0–10)
+
+Using `get_equity_quotes`, `get_equity_historicals` (5m/15m intraday, daily)
+and `get_equity_technical_indicators`:
+
+- **Breakout (call):** price clears prior-day high or a multi-day range high
+  on relative volume ≥ 1.5×, above VWAP and 9 EMA.
+- **Pullback in uptrend (call):** daily trend up (above 20/50-day), intraday
+  pullback holds 21 EMA or VWAP and turns up.
+- **Breakdown (put):** loses prior-day low or range low on volume, below VWAP.
+- **Failed rally in downtrend (put):** daily trend down, bounce rejected at
+  21 EMA or VWAP.
+
+Add points for: alignment with `market_regime`, sector strength agreement,
+fresh news catalyst in the same direction, clean nearby invalidation level
+(≤ 2% away). Subtract for: extended move (> 3 ATR from the 20-day), choppy
+intraday structure, conflicting news.
+
+## Output
+
+Keep only setups scoring ≥ 7, best first, max 5:
+
+```
+setups:
+- NVDA call | breakout over 142.50 (PDH), RVOL 2.1 | invalid < 140.80 | score 8
+- XLE  put  | breakdown under 88.10 | invalid > 89.00 | score 7
+```
+
+Replace the contents of watchlist `Crew Setups` with these symbols
+(`get_watchlists`, `add_to_watchlist`, `remove_from_watchlist`).

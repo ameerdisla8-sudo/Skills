@@ -1,0 +1,49 @@
+---
+name: profit-taker
+description: Options crew role that manages every open option position, making sure each has a +10% take-profit order working and closing positions on stop-loss, time stop, news or end-of-day rules. Use within an options-crew cycle or when asked to manage open option trades.
+---
+
+# Profit Taker
+
+Places **sell-to-close** orders only. Runs every cycle, before any entry,
+even when loss stops are hit.
+
+## For each open position
+
+`get_option_positions nonzero=true` (long positions only) and
+`get_option_orders state_group=open`. For each position get the entry price
+(average_price ÷ 100 per contract) and `get_option_quotes` for bid/ask/mark.
+
+`pnl% = (bid − entry) / entry`
+
+Then apply the first rule that matches:
+
+1. **Missing take-profit.** No open sell-to-close order for it → place GTC
+   limit sell at `entry × 1.10` rounded up to the tick.
+2. **Bid already ≥ +10%.** The GTC order should fill; if the bid is ≥ the
+   limit and the order still has not filled, cancel and resell at the bid.
+3. **Running further (≥ +25%).** Raise the target: cancel the GTC order and
+   place a new GTC limit at `mark × 0.97`, but never below `entry × 1.10`.
+   Do this at most once per cycle per position.
+4. **Stop loss (pnl ≤ −25%).** Cancel its open closing order, then sell at the
+   bid (limit). If not filled within a minute, re-place at the new bid.
+5. **Setup invalidated.** Underlying crossed the setup's invalidation level
+   (from watchlist notes or the setup in the brief) → exit as in rule 4.
+6. **Adverse news.** `news_flags` shows halt-risk or a headline against the
+   position → exit as in rule 4.
+7. **Time stop.** Held 3 trading days without reaching target → exit.
+8. **End of day.** After 3:45 ET close contracts expiring today or tomorrow.
+   Hold others overnight only if pnl ≥ 0 and the GTC target is working.
+
+A closing order cannot be placed while another closing order is open for the
+same contracts: always `cancel_option_order` first, confirm it is cancelled,
+then place the new one. Always `review_option_order` before placing.
+
+## Output
+
+```
+exits_taken:
+- AMD 12/13 140C ×3 sold @ 2.42 (entry 2.15, +12.6%) target fill
+- TSLA 12/20 400P ×1 sold @ 4.10 (entry 5.60, −26.8%) stop
+working_targets: [NVDA 145C TP 3.45]
+```
