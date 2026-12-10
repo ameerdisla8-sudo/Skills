@@ -1,6 +1,6 @@
 ---
 name: profit-taker
-description: Options crew role that manages every open option position, making sure each has a +10% take-profit order working and closing positions on stop-loss, time stop, news or end-of-day rules. Use within an options-crew cycle or when asked to manage open option trades.
+description: Options crew role that manages every open option position, making sure each has its +5% to +20% take-profit order working and closing positions on stop-loss, time stop, news or end-of-day rules. Use within an options-crew cycle or when asked to manage open option trades.
 ---
 
 # Profit Taker
@@ -18,14 +18,18 @@ even when loss stops are hit.
 
 Then apply the first rule that matches:
 
+The position's target is the price of its working GTC sell order
+(`target = limit / entry − 1`).
+
 1. **Missing take-profit.** No open sell-to-close order for it → place GTC
-   limit sell at `entry × 1.10` rounded up to the tick.
-2. **Bid already ≥ +10%.** The GTC order should fill; if the bid is ≥ the
+   limit sell at `entry × 1.10` rounded up to the tick (+10%; use +5% if the
+   regime is choppy or 3 or fewer days remain to expiry).
+2. **Bid already at the target.** The GTC order should fill; if the bid is ≥ the
    limit and the order still has not filled, cancel and resell at the bid.
 3. **Running further (≥ +25%).** Raise the target: cancel the GTC order and
-   place a new GTC limit at `mark × 0.97`, but never below `entry × 1.10`.
+   place a new GTC limit at `mark × 0.97`, but never below the position's entry target.
    Do this at most once per cycle per position.
-4. **Stop loss (pnl ≤ −25%).** Cancel its open closing order, then sell at the
+4. **Stop loss (pnl at or below the active stop: −25%, or −20% in small-account mode).** Cancel its open closing order, then sell at the
    bid (limit). If not filled within a minute, re-place at the new bid.
 5. **Setup invalidated.** Underlying crossed the setup's invalidation level
    (from watchlist notes or the setup in the brief) → exit as in rule 4.

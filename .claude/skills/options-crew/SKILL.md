@@ -57,13 +57,27 @@ entries_taken:   [...]
 | Max new entries per day | 3 |
 | Daily loss stop | -8% of start-of-day equity → no new entries for the rest of the day |
 | Weekly loss stop | -15% of start-of-week equity → no new entries until next Monday |
-| Take profit | sell at **+10% or better** (GTC limit placed right after the fill) |
+| Take profit | flexible **+5% to +20%** by setup strength (see below); GTC limit placed right after the fill |
 | Stop loss | close at -25% from entry premium |
 | Time stop | close any position held 3 trading days that has not hit target |
 | No-new-entry window | 9:30–9:45 ET and after 3:30 ET |
 | Exit-only window | after 3:30 ET only closes; close 0–1 DTE contracts by 3:45 ET |
 | Contract filters | 5–21 DTE, delta 0.35–0.60, bid-ask spread ≤ 10% of mid, open interest ≥ 500 |
 | Order type | limit only, never market for entries |
+
+### Take-profit target (chosen by the owner on 2026-12-10)
+
+`contract-picker` sets each position's target when it buys:
+
+| Setup | Target |
+|-------|--------|
+| Score 9–10, aligned with `market_regime` and sector, clear room to the next resistance/support | **+20%** |
+| Score 8, or score 9–10 with something in the way | **+10%** |
+| Score 7, choppy regime, or 3 or fewer days to expiry | **+5%** |
+
+The working GTC sell order's price is the record of each position's target.
+A target is never lowered below what was set at entry, except by the
+stop-loss, invalidation, news, time and end-of-day exits.
 
 ### Small-account mode (account equity under $2,000)
 

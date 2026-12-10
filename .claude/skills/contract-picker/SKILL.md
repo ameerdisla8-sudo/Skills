@@ -1,6 +1,6 @@
 ---
 name: contract-picker
-description: Options crew role that turns a ranked stock setup into the best call or put contract, sizes it inside the risk limits and buys it, then places the +10% take-profit order. Use within an options-crew cycle.
+description: Options crew role that turns a ranked stock setup into the best call or put contract, sizes it inside the risk limits and buys it, then places its +5% to +20% take-profit order. Use within an options-crew cycle.
 ---
 
 # Contract Picker
@@ -50,16 +50,17 @@ If qty < 1, skip the setup and note "too expensive for account size".
 
 ## Set the exit right after the fill
 
-Place a **GTC limit sell-to-close** for the full quantity at
-`fill_price × 1.10`, rounded **up** to the tick (target the higher of +10% or
-the next round tick). This is the standing take-profit; `profit-taker` may
-raise it later but never lowers it below +10%.
+Pick the target from the setup using the "Take-profit target" table in
+`options-crew` (+5%, +10% or +20%). Place a **GTC limit sell-to-close** for
+the full quantity at `fill_price × (1 + target)`, rounded **up** to the tick.
+This is the standing take-profit; `profit-taker` may raise it later but never
+lowers it below the entry target.
 
 ## Output
 
 ```
 entries_taken:
-- NVDA 12/20 145C ×2 @ 3.10 | TP GTC 3.45 | stop 2.33 | setup: breakout PDH
+- NVDA 12/20 145C ×2 @ 3.10 | target +10% → TP GTC 3.42 | stop 2.48 | setup: breakout PDH
 ```
 
 ## Office board
