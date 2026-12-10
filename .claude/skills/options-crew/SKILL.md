@@ -1,0 +1,166 @@
+---
+name: options-crew
+description: Run one trading cycle of the five-agent options crew on the Robinhood agentic account. Use when a scheduled market-hours run fires, or when asked to run the options crew.
+---
+
+# Options Crew (coordinator)
+
+You run one **cycle** of a five-role crew that trades single-leg options in the
+Robinhood account this agent is allowed to trade. The owner has chosen to let
+the crew place and close orders **without asking per trade**. Do not ask for
+confirmation inside a cycle; follow the risk limits below instead.
+
+The crew works by role, in this order each cycle:
+
+| # | Role | Skill | Writes orders? |
+|---|------|-------|----------------|
+| 1 | News watcher | `news-watcher` | no |
+| 2 | Market researcher | `market-researcher` | no |
+| 3 | Profit taker / exits | `profit-taker` | yes (closes only) |
+| 4 | Setup scanner | `setup-scanner` | no |
+| 5 | Contract picker | `contract-picker` | yes (opens only) |
+
+After the close, the separate `crew-review` skill writes the daily summary
+and, on Fridays, the weekly review with recommended limit changes.
+
+Exits run before entries, so open risk is handled before new risk is added.
+
+## Shared state
+
+Each scheduled run starts from a clean session, so the crew keeps no files.
+Robinhood is the ledger:
+
+- **Positions and orders** (`get_option_positions nonzero=true`,
+  `get_option_orders state_group=open`) are the source of truth for what the
+  crew holds and what exits are working.
+- **Watchlist `Crew Setups`** holds the setup scanner's current candidates.
+  Create it with `create_watchlist` if it is missing.
+- The **cycle brief** below is passed from role to role inside the run.
+
+Cycle brief (build it as you go, keep it short):
+
+```
+time_et:         HH:MM ET
+market_regime:   bullish | bearish | choppy  (+ one-line why)
+news_flags:      [SYMBOL: headline, impact up|down|halt-risk]
+blocked_symbols: [symbols not to open today]
+account:         equity, buying_power, open_positions, day_pnl
+exits_taken:     [...]
+setups:          [SYMBOL, direction call|put, entry trigger, invalidation]
+entries_taken:   [...]
+```
+
+## Risk limits (defaults the owner can change here)
+
+| Limit | Default |
+|-------|---------|
+| Max premium per new position | 10% of account equity |
+| Max total premium at risk (all open options) | 40% of account equity |
+| Max open positions | 4 |
+| Max new entries per day | 3 |
+| Daily loss stop | -8% of start-of-day equity → no new entries for the rest of the day |
+| Weekly loss stop | -15% of start-of-week equity → no new entries until next Monday |
+| Take profit | flexible **+5% to +20%** by setup strength (see below); GTC limit placed right after the fill |
+| Stop loss | close at -25% from entry premium |
+| Time stop | close any position held 3 trading days that has not hit target |
+| No-new-entry window | 9:30–9:45 ET and after 3:30 ET |
+| Exit-only window | after 3:30 ET only closes; close 0–1 DTE contracts by 3:45 ET |
+| Contract filters | 5–21 DTE, delta 0.35–0.60, bid-ask spread ≤ 10% of mid, open interest ≥ 500 |
+| Order type | limit only, never market for entries |
+
+### Take-profit target (chosen by the owner on 2026-12-10)
+
+`contract-picker` sets each position's target when it buys:
+
+| Setup | Target |
+|-------|--------|
+| Score 9–10, aligned with `market_regime` and sector, clear room to the next resistance/support | **+20%** |
+| Score 8, or score 9–10 with something in the way | **+10%** |
+| Score 7, choppy regime, or 3 or fewer days to expiry | **+5%** |
+
+The working GTC sell order's price is the record of each position's target.
+A target is never lowered below what was set at entry, except by the
+stop-loss, invalidation, news, time and end-of-day exits.
+
+### Small-account mode (account equity under $2,000)
+
+Chosen by the owner on 2026-12-10. Below $2,000 equity these values
+**replace** the matching rows above; every other limit still applies. Back
+above $2,000, the normal table applies again.
+
+| Limit | Small-account value |
+|-------|---------------------|
+| Max premium per new position | 50% of buying power; up to **100%** for a score 9–10 setup (owner allowed going all in, 2026-12-10). One contract can cost up to the cap. |
+| Max open positions | 1 |
+| Max new entries per day | 2 |
+| Stop loss | close at -20% from entry premium |
+| Daily loss stop | one stopped-out trade, or -12% of start-of-day equity → no new entries today |
+| Weekly loss stop | -20% of start-of-week equity → no new entries until next Monday |
+| Contract filters | 7–21 DTE, delta 0.30–0.55, spread ≤ $0.05 or ≤ 10% of mid (whichever is wider), open interest ≥ 500 |
+| Universe | add liquid lower-priced names whose near-the-money contracts fit the cap, e.g. SOFI, PLTR, HOOD, F, BAC, INTC, AAL, SNAP, RIVN, NU |
+
+Day-trade limits: if `review_option_order` returns a pattern-day-trade or
+day-trade-limit alert, do not place the order. For a take-profit, leave it for
+the next trading day; for a stop-loss exit, report it as an alert.
+
+Start-of-day and start-of-week equity: use `get_portfolio` total_value
+minus today's (or this week's) `get_realized_pnl` and the open positions'
+unrealized change. When in doubt, use the more conservative number.
+
+The 10%-per-week goal is a target, not a promise. Never raise size, skip a
+stop, or average down to chase it.
+
+## Cycle steps
+
+1. **Account check.** `get_accounts` → use the one account this agent can
+   trade. Confirm option level ≥ 2. `get_portfolio` for equity and buying
+   power. If buying power is 0 and there are no open positions, write a one-line
+   report ("account unfunded, no action") and stop.
+2. **Clock check.** Get the time in America/New_York. If outside 9:30–16:00 ET
+   on a weekday, or the market is closed (holiday), stop.
+3. Run `news-watcher`, then `market-researcher`, filling the brief.
+4. Run `profit-taker` on every open position. Always runs, even when loss
+   stops are hit.
+5. Check limits: daily/weekly loss stop, open positions, entries today,
+   time window. If any blocks new entries, skip to step 7.
+6. Run `setup-scanner`, then `contract-picker` for the best setups, up to the
+   remaining slots.
+7. **Report.** End with a short cycle report: regime, exits (with P/L),
+   entries (contract, qty, price, target, stop), limits hit, account equity
+   and day P/L. Mask the account number to its last 4 digits.
+8. **Office board.** Make sure each role has written its status to the office
+   board (see below). Mark roles that did not run this cycle `idle`, or `off`
+   when the clock check stopped the run.
+
+## Office board (status for Ameer's crew office page)
+
+Each role ends its part of the cycle by writing a short status to the
+artifact database of the crew office page, artifact slug
+`aea1f2c0-b5b9-4859-ad67-6e233cfdde65`, using the claude-artifacts db tools:
+
+1. `db_get` the doc at path `agents/<id>` to read its current version.
+2. `db_write` with op `merge`, `ifVersion` set to that version, at the same
+   path, with:
+   - `status`: `working` | `idle` | `alert` | `off`
+   - `headline`: one sentence, the latest finding or action
+   - `items`: up to 5 short strings (tickers, strikes, fills)
+   - `updatedAt`: ISO UTC timestamp
+
+Role ids: `news` (news-watcher), `research` (market-researcher), `setups`
+(setup-scanner), `contracts` (contract-picker), `profit` (profit-taker).
+Use `alert` for a loss stop, a stop-loss exit, halt-risk news or an
+unfunded account. On a version conflict, `db_get` again and retry once. If the
+db tools are unavailable, skip this and say so in the report; never let it
+block trading. Write no account numbers, positions or balances there.
+
+## Order rules for all roles
+
+- Single-leg only (the account is option level 2): buy-to-open calls or puts,
+  sell-to-close what the crew holds. No spreads, no naked short options.
+- Always `review_option_order` before `place_option_order`. If the review
+  returns order_checks alerts, do not place; note them in the report.
+- Every order gets a fresh unique `ref_id` (e.g. `crew-YYYYMMDD-HHMM-SYMBOL-open`).
+- If an order comes back needing the customer's approval in the app, place
+  it anyway (that sends it to the owner) and note in the report that trade
+  approvals are switched on in the Robinhood app.
+- Never touch accounts other than the one agentic account.
