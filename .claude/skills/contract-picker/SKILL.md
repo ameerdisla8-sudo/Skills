@@ -27,7 +27,9 @@ entries are allowed. Works through `setups` best first until slots run out.
 ## Size it
 
 ```
-max_premium = equity × 10% × size_modifier
+max_premium = equity × per_position_% × size_modifier
+              # per_position_% = 10%, or 50% in small-account mode (equity < $2,000),
+              # where the contract's price must also be ≤ $1.00
 max_premium = min(max_premium, 40% × equity − premium already at risk, buying_power)
 qty = floor(max_premium / (limit_price × 100))
 ```

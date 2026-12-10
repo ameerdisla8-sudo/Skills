@@ -65,6 +65,27 @@ entries_taken:   [...]
 | Contract filters | 5–21 DTE, delta 0.35–0.60, bid-ask spread ≤ 10% of mid, open interest ≥ 500 |
 | Order type | limit only, never market for entries |
 
+### Small-account mode (account equity under $2,000)
+
+Chosen by the owner on 2026-12-10. Below $2,000 equity these values
+**replace** the matching rows above; every other limit still applies. Back
+above $2,000, the normal table applies again.
+
+| Limit | Small-account value |
+|-------|---------------------|
+| Max premium per new position | 50% of equity, and never more than $1.00 per contract ($100) |
+| Max open positions | 1 |
+| Max new entries per day | 2 |
+| Stop loss | close at -20% from entry premium |
+| Daily loss stop | one stopped-out trade, or -12% of start-of-day equity → no new entries today |
+| Weekly loss stop | -20% of start-of-week equity → no new entries until next Monday |
+| Contract filters | 7–21 DTE, delta 0.30–0.55, spread ≤ $0.05 or ≤ 10% of mid (whichever is wider), open interest ≥ 500 |
+| Universe | add liquid lower-priced names whose near-the-money contracts fit the $1.00 cap, e.g. SOFI, PLTR, HOOD, F, BAC, INTC, AAL, SNAP, RIVN, NU |
+
+Day-trade limits: if `review_option_order` returns a pattern-day-trade or
+day-trade-limit alert, do not place the order. For a take-profit, leave it for
+the next trading day; for a stop-loss exit, report it as an alert.
+
 Start-of-day and start-of-week equity: use `get_portfolio` total_value
 minus today's (or this week's) `get_realized_pnl` and the open positions'
 unrealized change. When in doubt, use the more conservative number.
