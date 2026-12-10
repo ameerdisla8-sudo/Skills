@@ -57,7 +57,7 @@ entries_taken:   [...]
 | Max premium per new position | 10% of account equity |
 | Max total premium at risk (all open options) | 40% of account equity |
 | Max open positions | 4 |
-| Max new entries per day | 3 |
+| Max new entries per day | no cap: as many as qualifying setups, open-position slots and buying power allow (owner's choice, 2026-12-10) |
 | Daily loss stop | -8% of start-of-day equity → no new entries for the rest of the day |
 | Weekly loss stop | -15% of start-of-week equity → no new entries until next Monday |
 | Take profit | flexible **+5% to +20%** by setup strength (see below); GTC limit placed right after the fill |
@@ -92,14 +92,20 @@ above $2,000, the normal table applies again.
 |-------|---------------------|
 | Max premium per new position | 50% of buying power; up to **100%** for a score 9–10 setup (owner allowed going all in, 2026-12-10). One contract can cost up to the cap. |
 | Max open positions | 1 |
-| Max new entries per day | 2 |
+| Max new entries per day | no cap (same as above) |
 | Stop loss | close at -20% from entry premium |
 | Daily loss stop | one stopped-out trade, or -12% of start-of-day equity → no new entries today |
 | Weekly loss stop | -20% of start-of-week equity → no new entries until next Monday |
 | Contract filters | 7–21 DTE, delta 0.30–0.55, spread ≤ $0.05 or ≤ 10% of mid (whichever is wider), open interest ≥ 500 |
 | Universe | add liquid lower-priced names whose near-the-money contracts fit the cap, e.g. SOFI, PLTR, HOOD, F, BAC, INTC, AAL, SNAP, RIVN, NU |
 
-Day-trade limits: if `review_option_order` returns a pattern-day-trade or
+Day-trade limits: the account is under $25,000, so Robinhood may still
+allow only 3 day trades (open and close the same contract the same day) in 5
+trading days. Before each new entry, count the crew's day trades in the last
+5 trading days from `get_option_orders`. At 3, a new entry is allowed only if
+the crew is willing to hold it overnight: the contract needs 7+ days to
+expiry, and its take-profit order is placed the next trading day instead of
+right after the fill. If `review_option_order` returns a pattern-day-trade or
 day-trade-limit alert, do not place the order. For a take-profit, leave it for
 the next trading day; for a stop-loss exit, report it as an alert.
 
@@ -121,8 +127,8 @@ stop, or average down to chase it.
 3. Run `news-watcher`, then `market-researcher`, filling the brief.
 4. Run `profit-taker` on every open position. Always runs, even when loss
    stops are hit.
-5. Check limits: daily/weekly loss stop, open positions, entries today,
-   time window. If any blocks new entries, skip to step 7.
+5. Check limits: daily/weekly loss stop, open positions, buying power,
+   day-trade count, time window. If any blocks new entries, skip to step 7.
 6. Run `setup-scanner`, then `contract-picker` for the best setups, up to the
    remaining slots.
 7. **Report.** End with a short cycle report: regime, exits (with P/L),
