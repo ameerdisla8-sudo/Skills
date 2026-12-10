@@ -90,6 +90,30 @@ stop, or average down to chase it.
 7. **Report.** End with a short cycle report: regime, exits (with P/L),
    entries (contract, qty, price, target, stop), limits hit, account equity
    and day P/L. Mask the account number to its last 4 digits.
+8. **Office board.** Make sure each role has written its status to the office
+   board (see below). Mark roles that did not run this cycle `idle`, or `off`
+   when the clock check stopped the run.
+
+## Office board (status for Ameer's crew office page)
+
+Each role ends its part of the cycle by writing a short status to the
+artifact database of the crew office page, artifact slug
+`aea1f2c0-b5b9-4859-ad67-6e233cfdde65`, using the claude-artifacts db tools:
+
+1. `db_get` the doc at path `agents/<id>` to read its current version.
+2. `db_write` with op `merge`, `ifVersion` set to that version, at the same
+   path, with:
+   - `status`: `working` | `idle` | `alert` | `off`
+   - `headline`: one sentence, the latest finding or action
+   - `items`: up to 5 short strings (tickers, strikes, fills)
+   - `updatedAt`: ISO UTC timestamp
+
+Role ids: `news` (news-watcher), `research` (market-researcher), `setups`
+(setup-scanner), `contracts` (contract-picker), `profit` (profit-taker).
+Use `alert` for a loss stop, a stop-loss exit, halt-risk news or an
+unfunded account. On a version conflict, `db_get` again and retry once. If the
+db tools are unavailable, skip this and say so in the report; never let it
+block trading. Write no account numbers, positions or balances there.
 
 ## Order rules for all roles
 

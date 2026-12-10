@@ -47,3 +47,8 @@ exits_taken:
 - TSLA 12/20 400P ×1 sold @ 4.10 (entry 5.60, −26.8%) stop
 working_targets: [NVDA 145C TP 3.45]
 ```
+
+## Office board
+
+When done, write your status to the office board at path `agents/profit`, as the
+`options-crew` skill's "Office board" section describes.

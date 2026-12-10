@@ -32,3 +32,8 @@ market_regime: bullish (SPY > 21EMA & 50d, RSI 61, VIX 14.2 -3%)
 strong_sectors: [SMH, XLK]  weak_sectors: [XLE, XLV]
 size_modifier: 1.0   (0.5 when VIX rule triggers)
 ```
+
+## Office board
+
+When done, write your status to the office board at path `agents/research`, as the
+`options-crew` skill's "Office board" section describes.

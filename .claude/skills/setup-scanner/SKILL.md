@@ -48,3 +48,8 @@ setups:
 
 Replace the contents of watchlist `Crew Setups` with these symbols
 (`get_watchlists`, `add_to_watchlist`, `remove_from_watchlist`).
+
+## Office board
+
+When done, write your status to the office board at path `agents/setups`, as the
+`options-crew` skill's "Office board" section describes.

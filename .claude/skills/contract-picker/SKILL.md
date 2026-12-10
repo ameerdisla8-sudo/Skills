@@ -59,3 +59,8 @@ raise it later but never lowers it below +10%.
 entries_taken:
 - NVDA 12/20 145C ×2 @ 3.10 | TP GTC 3.45 | stop 2.33 | setup: breakout PDH
 ```
+
+## Office board
+
+When done, write your status to the office board at path `agents/contracts`, as the
+`options-crew` skill's "Office board" section describes.
