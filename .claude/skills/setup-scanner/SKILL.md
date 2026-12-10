@@ -47,7 +47,8 @@ target and can use the full account in small-account mode, so be strict.
 
 ## Output
 
-Keep only setups scoring ≥ 7, best first, max 5:
+Keep only setups scoring ≥ 7, best first, max 5 (only 9–10 are traded under
+the gains focus; 7–8 are listed for the record):
 
 ```
 setups:

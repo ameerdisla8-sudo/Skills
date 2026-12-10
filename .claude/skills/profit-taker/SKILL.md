@@ -29,7 +29,7 @@ The position's target is the price of its working GTC sell order
 3. **Running further (≥ +25%).** Raise the target: cancel the GTC order and
    place a new GTC limit at `mark × 0.97`, but never below the position's entry target.
    Do this at most once per cycle per position.
-4. **Stop loss (pnl at or below the active stop: −25%, or −20% in small-account mode).** Cancel its open closing order, then sell at the
+4. **Stop loss (pnl ≤ −10%, the gains-focus stop; it applies to positions opened before the change too).** Cancel its open closing order, then sell at the
    bid (limit). If not filled within a minute, re-place at the new bid.
 5. **Setup invalidated.** Underlying crossed the setup's invalidation level
    (from watchlist notes or the setup in the brief) → exit as in rule 4.

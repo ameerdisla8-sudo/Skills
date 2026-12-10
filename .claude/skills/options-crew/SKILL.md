@@ -61,12 +61,29 @@ entries_taken:   [...]
 | Daily loss stop | -8% of start-of-day equity → no new entries for the rest of the day |
 | Weekly loss stop | -15% of start-of-week equity → no new entries until next Monday |
 | Take profit | flexible **+5% to +20%** by setup strength (see below); GTC limit placed right after the fill |
-| Stop loss | close at -25% from entry premium |
+| Stop loss | close at -10% from entry premium (gains focus) |
 | Time stop | close any position held 3 trading days that has not hit target |
 | No-new-entry window | 9:30–9:45 ET and after 3:30 ET |
 | Exit-only window | after 3:30 ET only closes; close 0–1 DTE contracts by 3:45 ET |
 | Contract filters | 5–21 DTE, delta 0.35–0.60, bid-ask spread ≤ 10% of mid, open interest ≥ 500 |
 | Order type | limit only, never market for entries |
+
+### Gains focus: A+ setups only (chosen by the owner on 2026-12-10)
+
+These rules apply in every mode and override the tables above and below
+where they differ:
+
+- **A+ only.** Open a new position only on a setup scoring **9 or 10**.
+  Anything scoring 8 or less is skipped, not shrunk.
+- **Size up on A+.** Score 10: up to **100%** of buying power. Score 9: up to
+  **75%**. Buy as many contracts as fit inside that amount; do not stop at 1
+  contract when more fit.
+- **Daily profit lock.** Once the account is up **+3%** on the day (realized
+  plus open P/L vs start-of-day equity), open no new positions for the rest of
+  the day. Keep managing open ones.
+- **Tight stop.** Close any position at **−10%** from its entry premium.
+- The daily loss stop (one stopped-out trade, or −12% on the day) and the
+  weekly loss stop still apply.
 
 ### Take-profit target (chosen by the owner on 2026-12-10)
 
@@ -90,10 +107,10 @@ above $2,000, the normal table applies again.
 
 | Limit | Small-account value |
 |-------|---------------------|
-| Max premium per new position | 50% of buying power; up to **100%** for a score 9–10 setup (owner allowed going all in, 2026-12-10). One contract can cost up to the cap. |
+| Max premium per new position | 75% of buying power for a score 9 setup, 100% for a score 10 (gains focus). One contract can cost up to the cap. |
 | Max open positions | 1 |
 | Max new entries per day | no cap (same as above) |
-| Stop loss | close at -20% from entry premium |
+| Stop loss | close at -10% from entry premium (gains focus) |
 | Daily loss stop | one stopped-out trade, or -12% of start-of-day equity → no new entries today |
 | Weekly loss stop | -20% of start-of-week equity → no new entries until next Monday |
 | Contract filters | 7–21 DTE, delta 0.30–0.55, spread ≤ $0.05 or ≤ 10% of mid (whichever is wider), open interest ≥ 500 |
@@ -127,7 +144,7 @@ stop, or average down to chase it.
 3. Run `news-watcher`, then `market-researcher`, filling the brief.
 4. Run `profit-taker` on every open position. Always runs, even when loss
    stops are hit.
-5. Check limits: daily/weekly loss stop, open positions, buying power,
+5. Check limits: daily profit lock (+3%), daily/weekly loss stop, open positions, buying power,
    day-trade count, time window. If any blocks new entries, skip to step 7.
 6. Run `setup-scanner`, then `contract-picker` for the best setups, up to the
    remaining slots.

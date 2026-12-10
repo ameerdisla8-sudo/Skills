@@ -28,8 +28,8 @@ entries are allowed. Works through `setups` best first until slots run out.
 
 ```
 max_premium = equity × per_position_% × size_modifier
-              # per_position_% = 10%; in small-account mode (equity < $2,000)
-              # 50% of buying power, or 100% for a score 9–10 setup
+              # gains focus: score 10 → 100% of buying power, score 9 → 75%,
+              # score 8 or less → do not buy
 max_premium = min(max_premium, 40% × equity − premium already at risk, buying_power)
 qty = floor(max_premium / (limit_price × 100))
 ```
