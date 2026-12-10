@@ -33,8 +33,17 @@ and `get_equity_technical_indicators`:
 
 Add points for: alignment with `market_regime`, sector strength agreement,
 fresh news catalyst in the same direction, clean nearby invalidation level
-(≤ 2% away). Subtract for: extended move (> 3 ATR from the 20-day), choppy
-intraday structure, conflicting news.
+(≤ 2% away), relative strength vs SPY today (for calls: up more than SPY, or
+holding up on a red day; the reverse for puts), room of at least 2× the
+distance to invalidation before the next resistance or support, and
+`get_equity_analyst_ratings` or a recent upgrade/downgrade agreeing with the
+direction. Subtract for: extended move (> 3 ATR from the 20-day), choppy
+intraday structure, conflicting news, a gap of more than 4% that has not
+held for the first 30 minutes, and the same symbol stopped out in the last
+2 trading days (check `get_option_orders`).
+
+Only score 9–10 when nearly everything lines up: those setups get the +20%
+target and can use the full account in small-account mode, so be strict.
 
 ## Output
 

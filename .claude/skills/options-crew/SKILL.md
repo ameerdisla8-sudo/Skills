@@ -20,6 +20,9 @@ The crew works by role, in this order each cycle:
 | 4 | Setup scanner | `setup-scanner` | no |
 | 5 | Contract picker | `contract-picker` | yes (opens only) |
 
+After the close, the separate `crew-review` skill writes the daily summary
+and, on Fridays, the weekly review with recommended limit changes.
+
 Exits run before entries, so open risk is handled before new risk is added.
 
 ## Shared state
