@@ -6,7 +6,13 @@ description: Options crew role that turns a ranked stock setup into the best cal
 # Contract Picker
 
 Places **buy-to-open** orders. Only runs when the coordinator says new
-entries are allowed. Works through `setups` best first until slots run out.
+entries are allowed. Works through `setups` (score 8+) and `momentum` plays
+(score 8+) best first until slots run out; on a tie, the trend setup goes
+first.
+
+For a momentum play, prefer 7–14 DTE (so it can be held overnight if the
+day-trade count is at 3) and delta 0.45–0.60 so the contract tracks the
+stock's move closely.
 
 ## Pick the contract
 
@@ -28,8 +34,8 @@ entries are allowed. Works through `setups` best first until slots run out.
 
 ```
 max_premium = equity × per_position_% × size_modifier
-              # gains focus: score 10 → 100% of buying power, score 9 → 75%,
-              # score 8 or less → do not buy
+              # score 10 → 100% of buying power, 9 → 75%, 8 → 50%,
+              # momentum play → 25%, score 7 or less → do not buy
 max_premium = min(max_premium, 40% × equity − premium already at risk, buying_power)
 qty = floor(max_premium / (limit_price × 100))
 ```
@@ -51,7 +57,12 @@ If qty < 1, skip the setup and note "too expensive for account size".
 ## Set the exit right after the fill
 
 Pick the target from the setup using the "Take-profit target" table in
-`options-crew` (+5%, +10% or +20%). Place a **GTC limit sell-to-close** for
+`options-crew` (+5%, +10% or +20%; +10% for a momentum play). For a momentum
+play, also add the underlying to the Robinhood watchlist `Crew Momentum`
+(create it if missing) and put its VWAP level and entry time in the cycle
+report: each run starts fresh, so that watchlist is how `profit-taker` knows
+to apply the momentum exits. Remove the symbol from `Crew Momentum` once the
+position is closed. Place a **GTC limit sell-to-close** for
 the full quantity at `fill_price × (1 + target)`, rounded **up** to the tick.
 This is the standing take-profit; `profit-taker` may raise it later but never
 lowers it below the entry target.
@@ -60,7 +71,8 @@ lowers it below the entry target.
 
 ```
 entries_taken:
-- NVDA 12/20 145C ×2 @ 3.10 | target +10% → TP GTC 3.42 | stop 2.48 | setup: breakout PDH
+- NVDA 12/20 145C ×2 @ 3.10 | target +10% → TP GTC 3.42 | stop 2.79 | setup: breakout PDH (score 8)
+- SMH 12/26 300C ×1 @ 4.20 | MOMENTUM target +10% → TP GTC 4.62 | stop 3.78 | VWAP 296.40, entered 11:33
 ```
 
 ## Office board

@@ -35,8 +35,16 @@ The position's target is the price of its working GTC sell order
    (from watchlist notes or the setup in the brief) → exit as in rule 4.
 6. **Adverse news.** `news_flags` shows halt-risk or a headline against the
    position → exit as in rule 4.
-7. **Time stop.** Held 3 trading days without reaching target → exit.
-8. **End of day.** After 3:45 ET close contracts expiring today or tomorrow.
+7. **Momentum exits** (positions whose underlying is on the watchlist
+   `Crew Momentum`). Exit as in rule 4 when the underlying closes a 5-minute
+   bar back through today's VWAP against the trade (below VWAP for a call,
+   above for a put), or when the position is not green 60 minutes after the
+   buy fill (fill time from `get_option_orders`). These come on top of the
+   −10% stop. A momentum play held overnight keeps its +10% target and must
+   reclaim VWAP within the first hour next day, or exit. After any exit,
+   remove the symbol from `Crew Momentum`.
+8. **Time stop.** Held 3 trading days without reaching target → exit.
+9. **End of day.** After 3:45 ET close contracts expiring today or tomorrow.
    Hold others overnight only if pnl ≥ 0 and the GTC target is working.
 
 A closing order cannot be placed while another closing order is open for the

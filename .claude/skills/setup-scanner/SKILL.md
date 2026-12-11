@@ -44,11 +44,17 @@ held for the first 30 minutes, and the same symbol stopped out in the last
 
 Only score 9–10 when nearly everything lines up: those setups get the +20%
 target and can use the full account in small-account mode, so be strict.
+A score of 8 is now tradable at up to 50% of buying power: give it only to a
+setup with a clear trigger, a clean invalidation and no conflicting news.
+
+Strong same-day moves against the trend (e.g. a sharp bounce in a downtrend)
+are the `momentum-watcher`'s job; do not stretch these trend scores to fit
+them.
 
 ## Output
 
-Keep only setups scoring ≥ 7, best first, max 5 (only 9–10 are traded under
-the gains focus; 7–8 are listed for the record):
+Keep only setups scoring ≥ 7, best first, max 5 (8–10 are traded; 7 is
+listed for the record):
 
 ```
 setups:
