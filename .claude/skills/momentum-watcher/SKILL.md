@@ -23,8 +23,9 @@ of buying power, a tighter trailing profit floor, out on a lost VWAP or no follo
    keep the top 15 by RVOL. Do not filter on the scanner's full-day
    relative volume, which understates afternoon movers.
 2. Add the sector ETFs and leaders `market-researcher` ranked strongest and
-   weakest, the small-account universe in `options-crew`, and the
-   `news-watcher` ideas.
+   weakest, the small-account universe in `options-crew`, Ameer's
+   favorites (IWM, NVDA, TSLA, SPY, QQQ, AAPL, AMZN, META, GOOGL, MSFT, AMD;
+   check them first), and the `news-watcher` ideas.
 3. Drop anything in `blocked_symbols`, anything reporting earnings before the
    contract would expire, and anything halted or flagged `halt-risk`.
 
