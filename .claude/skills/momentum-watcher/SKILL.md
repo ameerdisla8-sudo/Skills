@@ -10,7 +10,7 @@ the crew sat out a strong counter-trend bounce (SMH +3.5%, AAL +9.6%, RIVN,
 NU) because the trend setups only take moves that agree with the trend.
 
 A momentum play is a **smaller, faster** trade than a trend setup: up to 25%
-of buying power, +10% target, out on a lost VWAP or no follow-through within
+of buying power, a tighter trailing profit floor, out on a lost VWAP or no follow-through within
 60 minutes (see `options-crew` and `profit-taker`). It may go against
 `market_regime` and the daily trend.
 

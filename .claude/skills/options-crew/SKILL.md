@@ -70,9 +70,9 @@ entries_taken:   [...]
 | Max new entries per day | no cap: as many as qualifying setups, open-position slots and buying power allow (owner's choice, 2026-12-10) |
 | Daily loss stop | -8% of start-of-day equity → no new entries for the rest of the day |
 | Weekly loss stop | -15% of start-of-week equity → no new entries until next Monday |
-| Take profit | flexible **+5% to +20%** by setup strength (see below); GTC limit placed right after the fill |
-| Stop loss | close at -10% from entry premium (gains focus) |
-| Time stop | close any position held 3 trading days that has not hit target |
+| Take profit | **let winners run**: no fixed sell price; a trailing profit floor starts at +10% (see "Let winners run" below) |
+| Stop loss | close at -10% from entry premium (gains focus); a GTC stop order at the broker from right after the fill |
+| Time stop | close any position held 3 trading days that never reached +10% |
 | No-new-entry window | 9:30–9:45 ET and after 3:30 ET |
 | Exit-only window | after 3:30 ET only closes; close 0–1 DTE contracts by 3:45 ET |
 | Contract filters | 5–21 DTE, delta 0.35–0.60, bid-ask spread ≤ 10% of mid, open interest ≥ 500 |
@@ -91,33 +91,53 @@ where they differ:
   amount; do not stop at 1 contract when more fit.
 - **Momentum plays (owner's change, 2026-12-11).** A `momentum-watcher`
   play scoring **8+** may be opened even against `market_regime` and the
-  daily trend, at up to **25%** of buying power, with a **+10%** take-profit
-  and the quick exits in `momentum-watcher` (lost VWAP, −10% stop, no
+  daily trend, at up to **25%** of buying power, with a tighter trailing
+  floor (below) and the quick exits in `momentum-watcher` (lost VWAP, −10% stop, no
   follow-through within 60 minutes). It uses the same single position slot in
   small-account mode. When a trend setup and a momentum play are both
   available and only one slot is free, take the higher score; on a tie, take
   the trend setup.
-- **Daily profit lock.** Once the account is up **+3%** on the day (realized
-  plus open P/L vs start-of-day equity), open no new positions for the rest of
-  the day. Keep managing open ones.
+- **Daily profit lock (owner's change, 2026-12-11: raised from +3% to +5%).**
+  Day P/L = realized plus open P/L vs start-of-day equity.
+  - From **+3%** to **+5%**: keep trading, but only score **9–10** trend
+    setups (no score 8, no momentum plays), so a good day is not given back
+    on weaker trades.
+  - At **+5%**: open no new positions for the rest of the day. Keep managing
+    open ones; their trailing floors keep running, so the day can finish
+    above +5%.
 - **Tight stop.** Close any position at **−10%** from its entry premium.
 - The daily loss stop (one stopped-out trade, or −12% on the day) and the
   weekly loss stop still apply.
 
-### Take-profit target (chosen by the owner on 2026-12-10)
+### Let winners run (owner's change, 2026-12-11; replaces the fixed +5/+10/+20% targets)
 
-`contract-picker` sets each position's target when it buys:
+The owner wants each contract to keep gaining until it starts giving its
+profit back, not to be sold at a fixed +5%. Robinhood has no trailing-stop
+order for options, so the crew trails by hand: one **GTC stop-limit
+sell-to-close** per position, moved up by `profit-taker` every cycle and
+never moved down.
 
-| Setup | Target |
-|-------|--------|
-| Score 9–10, aligned with `market_regime` and sector, clear room to the next resistance/support | **+20%** |
-| Score 8, or score 9–10 with something in the way | **+10%** |
-| Score 7, choppy regime, or 3 or fewer days to expiry | **+5%** |
-| Momentum play (any score that qualifies) | **+10%** (+5% with 3 or fewer days to expiry) |
+- **Right after the fill:** stop at **−10%** (`entry × 0.90`), the loss stop.
+- **Trail starts at +10%** peak gain (+5% when 3 or fewer days to expiry).
+  From then on the stop is the **profit floor**:
 
-The working GTC sell order's price is the record of each position's target.
-A target is never lowered below what was set at entry, except by the
-stop-loss, invalidation, news, time and end-of-day exits.
+  | | Floor (gain locked in) |
+  |---|---|
+  | Trend position | `max(peak − 10 points, peak ÷ 2)` → peak +10% locks +5%, +20% locks +10%, +40% locks +30%, +80% locks +70% |
+  | Momentum play | `max(peak − 7 points, peak × 0.6)` → peak +10% locks +6%, +20% locks +13%, +40% locks +33% |
+
+  `peak` is the highest gain seen since entry: the best of the current bid
+  and the 5-minute highs from `get_option_historicals` since the fill.
+- **Stop-limit prices:** stop = `entry × (1 + floor)`, rounded down to the
+  tick; limit = stop minus 5% (at least one tick below the stop).
+- The stop's price is the record of each position's floor. A floor is never
+  lowered, except when a position is closed for another reason (invalidation,
+  news, time, end of day).
+
+Accepted trade-off: the crew checks once an hour, so a contract that spikes
+and fades between two checks is only protected by the last floor that was
+set, and a fast drop can fill below the stop-limit or skip it (then
+`profit-taker` sells at the bid on its next check).
 
 ### Small-account mode (account equity under $2,000)
 
@@ -141,10 +161,10 @@ allow only 3 day trades (open and close the same contract the same day) in 5
 trading days. Before each new entry, count the crew's day trades in the last
 5 trading days from `get_option_orders`. At 3, a new entry is allowed only if
 the crew is willing to hold it overnight: the contract needs 7+ days to
-expiry, and its take-profit order is placed the next trading day instead of
+expiry, and its stop order is placed the next trading day instead of
 right after the fill. If `review_option_order` returns a pattern-day-trade or
-day-trade-limit alert, do not place the order. For a take-profit, leave it for
-the next trading day; for a stop-loss exit, report it as an alert.
+day-trade-limit alert, do not place the order. For a stop or floor order,
+leave it for the next trading day; for a stop-loss exit, report it as an alert.
 
 Start-of-day and start-of-week equity: use `get_portfolio` total_value
 minus today's (or this week's) `get_realized_pnl` and the open positions'
@@ -165,14 +185,15 @@ stop, or average down to chase it.
    filling the brief.
 4. Run `profit-taker` on every open position. Always runs, even when loss
    stops are hit.
-5. Check limits: daily profit lock (+3%), daily/weekly loss stop, open positions, buying power,
+5. Check limits: daily profit lock (+3% → 9–10 only, +5% → stop), daily/weekly loss stop, open positions, buying power,
    day-trade count, time window. If any blocks new entries, skip to step 7.
 6. Run `setup-scanner`, then `momentum-watcher`, then `gap-checker`, then
    `contract-picker` for the best trend setups and momentum plays, up to the
    remaining slots. If limits block new entries, still run `momentum-watcher`
    and `gap-checker` (read-only) so the day's missed movers are recorded.
 7. **Report.** End with a short cycle report: regime, exits (with P/L),
-   entries (contract, qty, price, target, stop), limits hit, account equity
+   entries (contract, qty, price, stop), trailing floors moved (peak and
+   floor per position), limits hit, account equity
    and day P/L. Mask the account number to its last 4 digits.
 8. **Office board.** Make sure each role has written its status to the office
    board (see below). Mark roles that did not run this cycle `idle`, or `off`

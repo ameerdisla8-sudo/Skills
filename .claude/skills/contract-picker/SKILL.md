@@ -1,6 +1,6 @@
 ---
 name: contract-picker
-description: Options crew role that turns a ranked stock setup into the best call or put contract, sizes it inside the risk limits and buys it, then places its +5% to +20% take-profit order. Use within an options-crew cycle.
+description: Options crew role that turns a ranked stock setup into the best call or put contract, sizes it inside the risk limits and buys it, then places its broker-side stop order (which later trails as the profit floor). Use within an options-crew cycle.
 ---
 
 # Contract Picker
@@ -56,23 +56,26 @@ If qty < 1, skip the setup and note "too expensive for account size".
 
 ## Set the exit right after the fill
 
-Pick the target from the setup using the "Take-profit target" table in
-`options-crew` (+5%, +10% or +20%; +10% for a momentum play). For a momentum
+There is no fixed take-profit any more: winners run under the trailing
+floor in `options-crew` ("Let winners run"). For a momentum
 play, also add the underlying to the Robinhood watchlist `Crew Momentum`
 (create it if missing) and put its VWAP level and entry time in the cycle
 report: each run starts fresh, so that watchlist is how `profit-taker` knows
 to apply the momentum exits. Remove the symbol from `Crew Momentum` once the
-position is closed. Place a **GTC limit sell-to-close** for
-the full quantity at `fill_price × (1 + target)`, rounded **up** to the tick.
-This is the standing take-profit; `profit-taker` may raise it later but never
-lowers it below the entry target.
+position is closed.
+
+Place a **GTC stop-limit sell-to-close** for the full quantity: `type
+stop_limit`, `stop_price` = `fill_price × 0.90` rounded down to the tick,
+`price` = stop minus 5% (at least one tick lower), `time_in_force gtc`.
+This is the −10% loss stop at the broker; `profit-taker` raises it into a
+profit floor once the position is up +10% and never lowers it.
 
 ## Output
 
 ```
 entries_taken:
-- NVDA 12/20 145C ×2 @ 3.10 | target +10% → TP GTC 3.42 | stop 2.79 | setup: breakout PDH (score 8)
-- SMH 12/26 300C ×1 @ 4.20 | MOMENTUM target +10% → TP GTC 4.62 | stop 3.78 | VWAP 296.40, entered 11:33
+- NVDA 12/20 145C ×2 @ 3.10 | stop-limit GTC 2.79/2.65 | trail from +10% | setup: breakout PDH (score 8)
+- SMH 12/26 300C ×1 @ 4.20 | MOMENTUM | stop-limit GTC 3.78/3.59 | tight trail from +10% | VWAP 296.40, entered 11:33
 ```
 
 ## Office board
