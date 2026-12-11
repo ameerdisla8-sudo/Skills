@@ -18,8 +18,10 @@ of buying power, a tighter trailing profit floor, out on a lost VWAP or no follo
 
 1. Run a Robinhood scan (`create_scan` once, named `Crew Momentum Scan`,
    then `run_scan`): optionable, price > $5, average volume > 2M, today's
-   change ≥ +3% or ≤ −3%, relative volume ≥ 2. Take the top 15 by
-   relative volume.
+   change ≥ +3% or ≤ −3%. Take the top 25 by % move, then compute
+   time-adjusted RVOL for them (see "Relative volume" in `options-crew`) and
+   keep the top 15 by RVOL. Do not filter on the scanner's full-day
+   relative volume, which understates afternoon movers.
 2. Add the sector ETFs and leaders `market-researcher` ranked strongest and
    weakest, the small-account universe in `options-crew`, and the
    `news-watcher` ideas.
@@ -33,7 +35,8 @@ of buying power, a tighter trailing profit floor, out on a lost VWAP or no follo
 of these (mirror them for a **put**):
 
 - Up ≥ 3% on the day (≥ 1.5% for an ETF) and at least 2× SPY's % change.
-- Relative volume ≥ 2 so far today.
+- Time-adjusted RVOL ≥ 2 (volume so far vs the average by this time of
+  day; see `options-crew`).
 - Above VWAP for the last 3 five-minute bars, and VWAP itself rising.
 - Holding at least half of the day's range (no fade from the high of more
   than half the move).

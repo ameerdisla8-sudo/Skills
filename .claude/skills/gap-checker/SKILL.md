@@ -26,6 +26,9 @@ and never changes the rules itself; it reports, and the owner decides.
    - `news/earnings reaction`
    - `sector rotation` (a whole sector moving while the indexes are flat)
    - `squeeze` (high short interest, very high relative volume)
+   - `volume filter` (big move rejected on relative volume: check that the
+     role used time-adjusted RVOL from `options-crew`, recompute it, and if
+     it now passes, send the mover to `momentum-watcher`)
    - `outside universe` (not in any list the crew scans)
    - `blocked by limits` (slot full, profit lock, day-trade count, time)
    - `other` (describe it)

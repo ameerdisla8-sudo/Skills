@@ -15,7 +15,7 @@ AMZN, META, GOOGL, TSLA, AVGO, NFLX, PLTR, COIN, JPM, XOM, plus the
 `market-researcher`. Drop anything in `blocked_symbols`.
 
 Optionally build a Robinhood scan with `create_scan` / `run_scan`
-(price > $20, avg volume > 2M, % change and relative volume filters) and add
+(price > $20, avg volume > 2M, % change filter) and add
 its top hits.
 
 ## Setups (score each 0–10)
@@ -24,7 +24,7 @@ Using `get_equity_quotes`, `get_equity_historicals` (5m/15m intraday, daily)
 and `get_equity_technical_indicators`:
 
 - **Breakout (call):** price clears prior-day high or a multi-day range high
-  on relative volume ≥ 1.5×, above VWAP and 9 EMA.
+  on time-adjusted RVOL ≥ 1.5 (see `options-crew`), above VWAP and 9 EMA.
 - **Pullback in uptrend (call):** daily trend up (above 20/50-day), intraday
   pullback holds 21 EMA or VWAP and turns up.
 - **Breakdown (put):** loses prior-day low or range low on volume, below VWAP.
@@ -37,7 +37,7 @@ These count as A+ triggers: a setup built on one can score 9–10 when the
 rest lines up. Not before 9:45 ET (the opening range must form first).
 
 - **PMH break (call):** state `PMH break` from `premarket-mapper`, price
-  above VWAP and the opening-range high, relative volume ≥ 1.5×.
+  above VWAP and the opening-range high, time-adjusted RVOL ≥ 1.5.
   Invalidation: a 5-min close back below PMH.
 - **PML break (put):** the mirror. Invalidation: a 5-min close back above
   PML.
