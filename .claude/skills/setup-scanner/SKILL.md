@@ -66,9 +66,8 @@ held for the first 30 minutes, and the same symbol stopped out in the last
 more in the first 30 minutes (buying calls on a gap-down or puts on a gap-up)
 unless the trigger is a PML reclaim or PMH reject.
 
-**Favorite bonus:** +1 for a setup on one of Ameer's favorites, added last.
-It can lift a 7 to a tradable 8 or an 8 to a 9, but never makes a 10: a 10
-needs a 10 before the bonus. Mark it in the output (`fav+1`).
+**Favorites:** no score bonus. A favorite is scanned first and, between
+equal scores, listed first. Mark it in the output (`fav`).
 
 Only score 9–10 when nearly everything lines up: those setups get the
 largest size and can use the full account in small-account mode, so be strict.
@@ -89,7 +88,7 @@ setups:
 - NVDA call | breakout over 142.50 (PDH), RVOL 2.1 | invalid < 140.80 | score 8
 - AAL  call | PMH break over 12.60 (stacked PDH), gap +4%, RVOL 2.4 | invalid < 12.60 | score 9
 - XLE  put  | breakdown under 88.10 | invalid > 89.00 | score 7
-- IWM  put  | failed rally at VWAP 272.40 | invalid > 273.10 | score 8 (fav+1)
+- IWM  put  | failed rally at VWAP 272.40 | invalid > 273.10 | score 8 (fav)
 ```
 
 Replace the contents of watchlist `Crew Setups` with these symbols

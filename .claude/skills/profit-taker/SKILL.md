@@ -61,13 +61,9 @@ Then apply the first rule that matches:
    tight floor manages it. Held overnight, it must reclaim VWAP within the
    first hour next day or exit. After any exit, remove the symbol from
    `Crew Momentum`.
-7. **Ameer-style day trades.** A position the crew opened today on one of
-   Ameer's favorites (see `options-crew`) with 7 or fewer days to expiry is
-   an Ameer-style contract. Close it in the 3:47 ET pass (rule 9) unless its
-   floor already locks a gain; then it may carry overnight on that floor.
-8. **Time stop.** Held 3 trading days and `peak%` never reached +10% →
+7. **Time stop.** Held 3 trading days and `peak%` never reached +10% →
    exit. A position whose floor is in profit has no time stop.
-9. **End of day** (the 3:47 ET pass). Close contracts expiring today or
+8. **End of day** (the 3:47 ET pass). Close contracts expiring today or
    tomorrow. Hold others overnight only if `pnl%` ≥ 0 and their GTC stop is
    working; a winner held overnight keeps its floor, which also guards an
    opening gap down.

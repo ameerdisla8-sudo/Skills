@@ -168,12 +168,16 @@ leave it for the next trading day; for a stop-loss exit, report it as an alert.
 
 ### Ameer's playbook (learned from his own trades, 2026-12-11)
 
-The owner asked the crew to trade the way he does. From his 91 option trades
-of Oct 9 – Dec 9, 2026 (his Cash account; 57% winners, avg winner +24%,
-avg loser −28%):
+The owner wants the crew to take **inspiration** from his trades, not copy
+them: he is not consistently profitable. The crew keeps its own scoring and
+risk rules and borrows only what his **winners** show, and avoids what his
+losers show. From his 91 option trades of Oct 9 – Dec 9, 2026 (his Cash
+account; 57% winners, net −$183, avg winner +24%, avg loser −28%):
 
 **Favorites (owner's list).** IWM, NVDA, TSLA, SPY, QQQ, AAPL, AMZN, META,
-GOOGL, MSFT, AMD. Every role checks these **first**, every cycle, and keeps
+GOOGL, MSFT, AMD. Every role checks these **first**, every cycle, and a
+favorite wins a tie between equal scores. Being a favorite never adds score
+points: a weak setup on a favorite is still skipped. Roles keep
 them in the Robinhood watchlist `Ameer Favorites` (create it if missing; do
 not remove symbols from it, the owner curates it).
 
@@ -181,15 +185,15 @@ not remove symbols from it, the owner curates it).
 
 | His record | Crew rule |
 |---|---|
-| 1–3 days to expiry won most (2–3 DTE: 65% winners); 0 DTE lost (−$341) | "Ameer-style" contract on a favorite: **2–7 DTE**, never 0 DTE (see `contract-picker`) |
+| 2–3 days to expiry won most (65% winners); 0 DTE lost (−$341) | Favorite contracts may use **3–7 DTE** (see `contract-picker`); never 0 DTE |
 | Cheap contracts won: $90–$250 per trade +$733; over $250 per trade −$916 | Target **$0.90–$2.50** per contract; no doubling up to 2–4 contracts on one idea |
 | Single stocks bought 1.5–4% out of the money did best (+$734) | Single stocks: delta **0.25–0.45**; index ETFs (SPY/QQQ/IWM): delta **0.35–0.50** |
-| Holds of 30 min to 4 hours: 77% winners; overnight swings on random names: 31% winners, −$782 | Ameer-style contracts are day trades: close by 3:45 ET unless already above the +10% trail; no long-dated lottery buys outside favorites and the universe |
+| Holds of 30 min to 4 hours: 77% winners; overnight swings on random names: 31% winners, −$782 | No long-dated lottery buys outside favorites and the universe; the crew's own exits (stop, trailing floor, end of day) decide hold time |
 | Trades against the opening gap: 47% winners (vs 67–73% with or without a gap) | Setup scanner: −1 for fading a ≥1% gap in the first 30 min, unless a PML reclaim / PMH reject trigger |
-| Best: TSLA, IWM, AAPL, GOOGL, MSFT; puts beat calls (+$451 vs −$634) | Favorites get **+1** in setup scoring (see `setup-scanner`); puts are as welcome as calls |
+| Best: TSLA, IWM, AAPL, GOOGL, MSFT; puts beat calls (+$451 vs −$634) | Favorites are scanned first and win ties; puts are as welcome as calls |
 | NVDA was his weakest (−$464 over 17 trades, from 0 DTE and 2–4 contract sizes) | NVDA stays a favorite, under the same no-0-DTE and single-idea sizing rules |
 
-For favorites, the Ameer-style contract replaces the contract-filter rows
+For favorites, the favorite contract option may replace the contract-filter rows
 (DTE and delta) in the tables above. All other risk limits still apply unchanged (−10% stop, daily and weekly
 stops, one position in small-account mode, day-trade count). At ~$200
 equity a score 8 can spend ~$100 (a contract up to $1.00), a 9 ~$150 and a

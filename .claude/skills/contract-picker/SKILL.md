@@ -30,23 +30,20 @@ stock's move closely.
 5. Pick the one with the tightest spread and delta nearest 0.45–0.50.
    Between ties, prefer more open interest.
 
-### Ameer-style contract (favorites)
+### Favorite contract option
 
-For a trend setup on one of Ameer's favorites (see `options-crew`), use his
-contract style instead of steps 2 and 4–5 above, when the crew has a day
-trade left (it closes the same day):
+For a trend setup on one of Ameer's favorites (see `options-crew`), the
+picker may also consider a shorter contract, drawn from his winning trades,
+when the crew has a day trade left:
 
-- Expiration **2–7 days** out (prefer 2–3); never 0 DTE; skip one past
-  earnings.
+- Expiration **3–7 days** out; never 0–2 DTE; skip one past earnings.
 - Delta **0.25–0.45** on single stocks, **0.35–0.50** on SPY/QQQ/IWM.
-- Ask between **$0.90 and $2.50** (one contract is $90–$250). Prefer the
-  strike nearest the money whose ask is inside both that band and the size
-  cap. Spread ≤ 10% of mid (or ≤ $0.05), open interest ≥ 500.
-- Mark it `AMEER-STYLE` in the output: `profit-taker` closes it by 3:45 ET
-  the same day unless its trailing floor is already locking a gain.
+- Ask between **$0.90 and $2.50**, inside the size cap. Spread ≤ 10% of mid
+  (or ≤ $0.05), open interest ≥ 500.
 
-With no day trade left, use the normal 7+ DTE rules above for the favorite.
-Momentum plays keep their own 7–14 DTE rule.
+Compare it with the best normal contract and take the one with the tighter
+spread relative to price; on a tie, the normal one. It is managed by the
+usual exits. Momentum plays keep their own 7–14 DTE rule.
 
 ## Size it
 
@@ -93,7 +90,7 @@ profit floor once the position is up +10% and never lowers it.
 ```
 entries_taken:
 - NVDA 12/20 145C ×2 @ 3.10 | stop-limit GTC 2.79/2.65 | trail from +10% | setup: breakout PDH (score 8)
-- IWM 12/14 270P ×1 @ 1.45 | AMEER-STYLE | stop-limit GTC 1.30/1.23 | out by 3:45 unless trailing | setup: failed rally (score 8, fav+1)
+- IWM 12/16 270P ×1 @ 1.45 | FAVORITE 5 DTE | stop-limit GTC 1.30/1.23 | trail from +10% | setup: failed rally (score 8, fav)
 - SMH 12/26 300C ×1 @ 4.20 | MOMENTUM | stop-limit GTC 3.78/3.59 | tight trail from +10% | VWAP 296.40, entered 11:33
 ```
 
