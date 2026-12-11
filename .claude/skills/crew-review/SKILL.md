@@ -21,6 +21,9 @@ Gather:
   (convert midnight ET to UTC): fills, cancels, rejections.
 - `get_option_positions nonzero=true` and open orders: what is held overnight
   and the take-profit price working on each.
+- **Missed movers:** run the `gap-checker` steps on the full day's closing
+  moves (each run starts fresh, so rebuild them from quotes and the day's
+  orders): the 3 biggest movers the crew did not trade, with gap type.
 
 Write the summary in plain sentences, under 150 words:
 
@@ -31,6 +34,7 @@ Trades: bought 1 SOFI 12/19 16C @ 0.92 (setup 9/10, target +20%);
         sold @ 1.11 for +20.7%.
 Held overnight: none.
 Skipped: 2 setups too expensive; no buys 2:00–3:00 for FOMC minutes.
+Missed movers: AAL +9.6% (counter-trend), NU +4.1% (outside universe).
 Alerts: none.
 ```
 
@@ -47,6 +51,12 @@ and `get_pnl_trade_history` if available. Work out:
    stopped out. A position's tier is its first sell-limit vs fill price.
 4. Exits by reason: target, stop, time stop, news, end of day.
 5. Hours of day and calls vs puts that worked best and worst.
+6. Trend setups vs momentum plays (momentum = bought at ~25% size with a
+   +10% target): count, win rate and average P/L of each, and score 8 vs
+   9–10 trend setups.
+7. Gap types missed most often this week (from the daily missed-mover lists,
+   rebuilt from quotes if needed). A gap type missed 3+ days in the week is a
+   candidate for one of the recommendations.
 
 Then make at most **3 recommendations**, each with the number behind it,
 for example:

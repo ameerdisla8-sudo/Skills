@@ -11,7 +11,7 @@ Read-only, except it maintains the Robinhood watchlist `Crew Setups`.
 
 Liquid optionable stocks and ETFs: SPY, QQQ, IWM, AAPL, MSFT, NVDA, AMD,
 AMZN, META, GOOGL, TSLA, AVGO, NFLX, PLTR, COIN, JPM, XOM, plus the
-`news-watcher` ideas and the leaders of the strong (or weak) sectors from
+`news-watcher` ideas, the `premarket-mapper` list, and the leaders of the strong (or weak) sectors from
 `market-researcher`. Drop anything in `blocked_symbols`.
 
 Optionally build a Robinhood scan with `create_scan` / `run_scan`
@@ -31,6 +31,27 @@ and `get_equity_technical_indicators`:
 - **Failed rally in downtrend (put):** daily trend down, bounce rejected at
   21 EMA or VWAP.
 
+### Pre-market level setups (from `premarket-mapper`)
+
+These count as A+ triggers: a setup built on one can score 9–10 when the
+rest lines up. Not before 9:45 ET (the opening range must form first).
+
+- **PMH break (call):** state `PMH break` from `premarket-mapper`, price
+  above VWAP and the opening-range high, relative volume ≥ 1.5×.
+  Invalidation: a 5-min close back below PMH.
+- **PML break (put):** the mirror. Invalidation: a 5-min close back above
+  PML.
+- **PML reclaim (call):** state `PML reclaim`: the sellers failed. Invalid
+  below the day's low so far (or PML minus 0.5%, whichever is closer).
+- **PMH reject (put):** state `PMH reject`. Invalid above the day's high.
+
+Score a pre-market setup like any other, plus: **+2** for the trigger
+itself, **+1** if the level is stacked with the prior-day high/low, **+1**
+if the stock gapped ≥ 2% the same way with pre-market volume ≥ 5% of a
+normal day. Subtract 2 if the state is `extended` (do not chase). The
+pre-market levels often make the nearest clean invalidation, which already
+earns its point above.
+
 Add points for: alignment with `market_regime`, sector strength agreement,
 fresh news catalyst in the same direction, clean nearby invalidation level
 (≤ 2% away), relative strength vs SPY today (for calls: up more than SPY, or
@@ -44,15 +65,22 @@ held for the first 30 minutes, and the same symbol stopped out in the last
 
 Only score 9–10 when nearly everything lines up: those setups get the +20%
 target and can use the full account in small-account mode, so be strict.
+A score of 8 is now tradable at up to 50% of buying power: give it only to a
+setup with a clear trigger, a clean invalidation and no conflicting news.
+
+Strong same-day moves against the trend (e.g. a sharp bounce in a downtrend)
+are the `momentum-watcher`'s job; do not stretch these trend scores to fit
+them.
 
 ## Output
 
-Keep only setups scoring ≥ 7, best first, max 5 (only 9–10 are traded under
-the gains focus; 7–8 are listed for the record):
+Keep only setups scoring ≥ 7, best first, max 5 (8–10 are traded; 7 is
+listed for the record):
 
 ```
 setups:
 - NVDA call | breakout over 142.50 (PDH), RVOL 2.1 | invalid < 140.80 | score 8
+- AAL  call | PMH break over 12.60 (stacked PDH), gap +4%, RVOL 2.4 | invalid < 12.60 | score 9
 - XLE  put  | breakdown under 88.10 | invalid > 89.00 | score 7
 ```
 

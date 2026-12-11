@@ -21,7 +21,8 @@ Read-only. Sets `market_regime` in the cycle brief.
 5. **Decide the regime:**
    - **bullish**: SPY and QQQ above 21 EMA (15m) and 50-day, RSI 50–70 → favour calls.
    - **bearish**: both below 21 EMA and 50-day, RSI 30–50 → favour puts.
-   - **choppy**: mixed signals, or SPY within 0.2% of its open after 11:00 ET → at most 1 new entry this cycle, only A+ setups.
+   - **choppy**: mixed signals, or SPY within 0.2% of its open after 11:00 ET → at most 1 new entry this cycle (score 8+ trend setup or a
+     momentum play).
 6. Combine with `news_flags` macro items: a major release within 60 minutes
    means no new entries this cycle.
 
