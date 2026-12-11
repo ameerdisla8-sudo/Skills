@@ -221,6 +221,29 @@ unfunded account. On a version conflict, `db_get` again and retry once. If the
 db tools are unavailable, skip this and say so in the report; never let it
 block trading. Write no account numbers, positions or balances there.
 
+## Relative volume (RVOL), used by every role
+
+Added 2026-12-11 after the 1:33 PM run missed an airline rally (ALK +11.6%,
+UAL +10.7%, AAL +10.2%): comparing volume so far today with a **full day's**
+average makes every afternoon mover look quiet. RVOL is always
+**time-of-day adjusted**:
+
+```
+RVOL = volume so far today ÷ average volume by the same time of day
+```
+
+- **Preferred:** `get_equity_historicals` 5-minute bars (bounds regular) for
+  the last 10 trading days, one call for up to 75 symbols; for each day add
+  up the volume from 9:30 ET to the current time of day; average those 10
+  sums.
+- **Fallback** (historicals unavailable): average daily volume
+  (`get_equity_fundamentals` average_volume) × the share of a normal day's
+  volume done by now: 10:00 → 0.18, 10:30 → 0.26, 11:00 → 0.33, 12:00 → 0.45,
+  13:00 → 0.55, 14:00 → 0.65, 15:00 → 0.78, 15:30 → 0.86, 16:00 → 1.00
+  (interpolate between rows).
+- A scanner's own relative-volume field counts only if it is time-adjusted;
+  otherwise recompute it as above before rejecting a mover.
+
 ## Order rules for all roles
 
 - Single-leg only (the account is option level 2): buy-to-open calls or puts,
