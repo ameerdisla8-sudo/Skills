@@ -1,11 +1,11 @@
 ---
 name: options-crew
-description: Run one trading cycle of the seven-agent options crew on the Robinhood agentic account. Use when a scheduled market-hours run fires, or when asked to run the options crew.
+description: Run one trading cycle of the eight-agent options crew on the Robinhood agentic account. Use when a scheduled market-hours run fires, or when asked to run the options crew.
 ---
 
 # Options Crew (coordinator)
 
-You run one **cycle** of a seven-role crew that trades single-leg options in the
+You run one **cycle** of a eight-role crew that trades single-leg options in the
 Robinhood account this agent is allowed to trade. The owner has chosen to let
 the crew place and close orders **without asking per trade**. Do not ask for
 confirmation inside a cycle; follow the risk limits below instead.
@@ -16,11 +16,16 @@ The crew works by role, in this order each cycle:
 |---|------|-------|----------------|
 | 1 | News watcher | `news-watcher` | no |
 | 2 | Market researcher | `market-researcher` | no |
-| 3 | Profit taker / exits | `profit-taker` | yes (closes only) |
-| 4 | Setup scanner | `setup-scanner` | no |
-| 5 | Momentum watcher | `momentum-watcher` | no |
-| 6 | Gap checker | `gap-checker` | no |
-| 7 | Contract picker | `contract-picker` | yes (opens only) |
+| 3 | Pre-market mapper | `premarket-mapper` | no |
+| 4 | Profit taker / exits | `profit-taker` | yes (closes only) |
+| 5 | Setup scanner | `setup-scanner` | no |
+| 6 | Momentum watcher | `momentum-watcher` | no |
+| 7 | Gap checker | `gap-checker` | no |
+| 8 | Contract picker | `contract-picker` | yes (opens only) |
+
+A separate pre-open run at about 9:12 ET runs `news-watcher` and
+`premarket-mapper` only, to build the day's game plan and the
+`Crew Premarket` watchlist. It places no orders.
 
 After the close, the separate `crew-review` skill writes the daily summary
 and, on Fridays, the weekly review with recommended limit changes.
@@ -49,6 +54,7 @@ blocked_symbols: [symbols not to open today]
 account:         equity, buying_power, open_positions, day_pnl
 exits_taken:     [...]
 setups:          [SYMBOL, direction call|put, entry trigger, invalidation, score]
+premarket:       [SYMBOL, gap %, PMH, PML, state now (PMH break | PML break | PML reclaim | PMH reject | inside | extended)]
 momentum:        [SYMBOL, direction, move %, VWAP level, invalidation, score]
 gaps:            [SYMBOL, move %, why no role took it, gap type]
 entries_taken:   [...]
@@ -155,7 +161,8 @@ stop, or average down to chase it.
    report ("account unfunded, no action") and stop.
 2. **Clock check.** Get the time in America/New_York. If outside 9:30–16:00 ET
    on a weekday, or the market is closed (holiday), stop.
-3. Run `news-watcher`, then `market-researcher`, filling the brief.
+3. Run `news-watcher`, then `market-researcher`, then `premarket-mapper`,
+   filling the brief.
 4. Run `profit-taker` on every open position. Always runs, even when loss
    stops are hit.
 5. Check limits: daily profit lock (+3%), daily/weekly loss stop, open positions, buying power,
@@ -186,7 +193,7 @@ artifact database of the crew office page, artifact slug
    - `updatedAt`: ISO UTC timestamp
 
 Role ids: `news` (news-watcher), `research` (market-researcher), `setups`
-(setup-scanner), `momentum` (momentum-watcher), `gaps` (gap-checker),
+(setup-scanner), `premarket` (premarket-mapper), `momentum` (momentum-watcher), `gaps` (gap-checker),
 `contracts` (contract-picker), `profit` (profit-taker).
 Use `alert` for a loss stop, a stop-loss exit, halt-risk news or an
 unfunded account. On a version conflict, `db_get` again and retry once. If the

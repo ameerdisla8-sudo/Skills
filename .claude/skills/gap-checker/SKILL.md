@@ -21,6 +21,8 @@ and never changes the rules itself; it reports, and the owner decides.
    and which **gap type** it is:
    - `counter-trend` (strong move against `market_regime` or the daily trend)
    - `gap-and-go` (opened with a gap and kept going)
+   - `pre-market level` (broke or reclaimed its PMH/PML but was not scored
+     high enough, or was not on the `premarket-mapper` list)
    - `news/earnings reaction`
    - `sector rotation` (a whole sector moving while the indexes are flat)
    - `squeeze` (high short interest, very high relative volume)
