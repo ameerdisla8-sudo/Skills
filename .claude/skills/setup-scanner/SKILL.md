@@ -63,8 +63,8 @@ intraday structure, conflicting news, a gap of more than 4% that has not
 held for the first 30 minutes, and the same symbol stopped out in the last
 2 trading days (check `get_option_orders`).
 
-Only score 9–10 when nearly everything lines up: those setups get the +20%
-target and can use the full account in small-account mode, so be strict.
+Only score 9–10 when nearly everything lines up: those setups get the
+largest size and can use the full account in small-account mode, so be strict.
 A score of 8 is now tradable at up to 50% of buying power: give it only to a
 setup with a clear trigger, a clean invalidation and no conflicting news.
 

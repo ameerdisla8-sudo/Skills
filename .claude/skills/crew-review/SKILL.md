@@ -20,7 +20,7 @@ Gather:
 - `get_option_orders` with `agent_initiated=true` and `created_at_gte` today
   (convert midnight ET to UTC): fills, cancels, rejections.
 - `get_option_positions nonzero=true` and open orders: what is held overnight
-  and the take-profit price working on each.
+  and the stop/floor price working on each.
 - **Missed movers:** run the `gap-checker` steps on the full day's closing
   moves (each run starts fresh, so rebuild them from quotes and the day's
   orders): the 3 biggest movers the crew did not trade, with gap type.
@@ -30,8 +30,8 @@ Write the summary in plain sentences, under 150 words:
 ```
 Daily summary – Wed Dec 10
 Account: $212.40 (+$12.40 today, +6.2%). Week so far: +6.2% vs 10% goal.
-Trades: bought 1 SOFI 12/19 16C @ 0.92 (setup 9/10, target +20%);
-        sold @ 1.11 for +20.7%.
+Trades: bought 1 SOFI 12/19 16C @ 0.92 (setup 9/10);
+        peaked +38%, sold on the floor @ 1.17 for +27.2%.
 Held overnight: none.
 Skipped: 2 setups too expensive; no buys 2:00–3:00 for FOMC minutes.
 Missed movers: AAL +9.6% (counter-trend), NU +4.1% (outside universe).
@@ -47,9 +47,12 @@ and `get_pnl_trade_history` if available. Work out:
 1. Week return vs start-of-week value, and vs the 10% goal.
 2. Trades, win rate, average win %, average loss %, and expectancy
    (`win_rate × avg_win − loss_rate × avg_loss`).
-3. Results by take-profit tier (+5 / +10 / +20%): how many filled, how many
-   stopped out. A position's tier is its first sell-limit vs fill price.
-4. Exits by reason: target, stop, time stop, news, end of day.
+3. Let-winners-run results: for each winner, the peak gain vs the gain
+   actually kept (capture = kept ÷ peak), how many reached +10% and then
+   closed on the floor, and how many never reached +10% and hit the loss
+   stop. Old trades before 2026-12-11 used fixed +5/+10/+20% targets.
+4. Exits by reason: profit floor, loss stop, momentum exit, time stop,
+   news, end of day.
 5. Hours of day and calls vs puts that worked best and worst.
 6. Trend setups vs momentum plays (momentum = bought at ~25% size with a
    +10% target): count, win rate and average P/L of each, and score 8 vs
@@ -61,8 +64,8 @@ and `get_pnl_trade_history` if available. Work out:
 Then make at most **3 recommendations**, each with the number behind it,
 for example:
 
-- "+20% targets filled 1 of 5 times while +10% filled 4 of 5: use +20% only
-  for score 10 setups."
+- "Winners peaked at +35% on average but kept only +12%: tighten the trend
+  floor to peak − 8 points."
 - "4 of 5 losses were bought after 2 PM: stop new buys at 2 PM."
 - "Stops at −20% were hit then recovered 3 times: widen to −25%."
 

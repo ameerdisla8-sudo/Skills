@@ -1,6 +1,6 @@
 ---
 name: profit-taker
-description: Options crew role that manages every open option position, making sure each has its +5% to +20% take-profit order working and closing positions on stop-loss, time stop, news or end-of-day rules. Use within an options-crew cycle or when asked to manage open option trades.
+description: Options crew role that manages every open option position - keeps its broker-side stop working, trails a profit floor up behind winners so they keep gaining until they start giving profit back, and closes positions on stop-loss, momentum, time, news or end-of-day rules. Use within an options-crew cycle or when asked to manage open option trades.
 ---
 
 # Profit Taker
@@ -8,59 +8,86 @@ description: Options crew role that manages every open option position, making s
 Places **sell-to-close** orders only. Runs every cycle, before any entry,
 even when loss stops are hit.
 
+Since 2026-12-11 the owner wants to **max out winners**: no fixed sell price.
+Each position has one GTC stop-limit sell-to-close at the broker. It starts
+as the −10% loss stop and, once the position is up +10%, becomes a profit
+floor that only moves up (see "Let winners run" in `options-crew`).
+
 ## For each open position
 
 `get_option_positions nonzero=true` (long positions only) and
-`get_option_orders state_group=open`. For each position get the entry price
-(average_price ÷ 100 per contract) and `get_option_quotes` for bid/ask/mark.
+`get_option_orders state_group=open`. For each position:
 
-`pnl% = (bid − entry) / entry`
+- `entry` = average_price ÷ 100 per contract.
+- `get_option_quotes` for bid/ask/mark; `pnl% = (bid − entry) / entry`.
+- `peak%` = the highest of `pnl%` and `(high − entry) / entry` over the
+  5-minute bars of `get_option_historicals` since the buy fill (fill time
+  from `get_option_orders`). Ignore a lone bar whose high is more than 15%
+  above both neighbours with the bid never near it (a bad print).
+- `momentum` = the underlying is on the watchlist `Crew Momentum`.
+- `days_left` = trading days to expiry.
+- `floor%`:
+  - while `peak%` < +10% (or < +5% when `days_left` ≤ 3): **−10%** (loss stop)
+  - trend position after that: `max(peak% − 10, peak% ÷ 2)`
+  - momentum play after that: `max(peak% − 7, peak% × 0.6)`
+- `stop` = `entry × (1 + floor%)` rounded down to the tick; `limit` = stop
+  − 5% (at least one tick below the stop).
 
 Then apply the first rule that matches:
 
-The position's target is the price of its working GTC sell order
-(`target = limit / entry − 1`).
-
-1. **Missing take-profit.** No open sell-to-close order for it → place GTC
-   limit sell at `entry × 1.10` rounded up to the tick (+10%; use +5% if the
-   regime is choppy or 3 or fewer days remain to expiry).
-2. **Bid already at the target.** The GTC order should fill; if the bid is ≥ the
-   limit and the order still has not filled, cancel and resell at the bid.
-3. **Running further (≥ +25%).** Raise the target: cancel the GTC order and
-   place a new GTC limit at `mark × 0.97`, but never below the position's entry target.
-   Do this at most once per cycle per position.
-4. **Stop loss (pnl ≤ −10%, the gains-focus stop; it applies to positions opened before the change too).** Cancel its open closing order, then sell at the
-   bid (limit). If not filled within a minute, re-place at the new bid.
-5. **Setup invalidated.** Underlying crossed the setup's invalidation level
-   (from watchlist notes or the setup in the brief) → exit as in rule 4.
-6. **Adverse news.** `news_flags` shows halt-risk or a headline against the
-   position → exit as in rule 4.
-7. **Momentum exits** (positions whose underlying is on the watchlist
-   `Crew Momentum`). Exit as in rule 4 when the underlying closes a 5-minute
-   bar back through today's VWAP against the trade (below VWAP for a call,
-   above for a put), or when the position is not green 60 minutes after the
-   buy fill (fill time from `get_option_orders`). These come on top of the
-   −10% stop. A momentum play held overnight keeps its +10% target and must
-   reclaim VWAP within the first hour next day, or exit. After any exit,
-   remove the symbol from `Crew Momentum`.
-8. **Time stop.** Held 3 trading days without reaching target → exit.
-9. **End of day.** After 3:45 ET close contracts expiring today or tomorrow.
-   Hold others overnight only if pnl ≥ 0 and the GTC target is working.
+1. **Already through the floor.** `bid ≤ stop` and the stop order has not
+   filled (a fast drop, or no stop order was working) → cancel the open
+   closing order, sell at the bid (limit). If not filled within a minute,
+   re-place at the new bid. This covers the −10% loss stop too.
+2. **Missing stop order.** No open sell-to-close order → place the GTC
+   stop-limit at `stop`/`limit` (unless the day-trade rule in
+   `options-crew` says to wait for the next trading day; then report it).
+   An older position with a plain GTC limit sell (the old fixed take-profit)
+   counts as missing: cancel it and place the stop-limit.
+3. **Raise the floor.** The working stop price is at least one tick below the
+   new `stop` → cancel it, confirm it is cancelled, place the new GTC
+   stop-limit. Never lower a working stop. At most once per position per
+   cycle.
+4. **Setup invalidated.** Underlying crossed the setup's invalidation level
+   (from the setup in the brief or watchlist notes) → exit as in rule 1,
+   unless the position's floor is already in profit: then keep the floor
+   and let it decide.
+5. **Adverse news.** `news_flags` shows halt-risk or a headline against the
+   position → exit as in rule 1.
+6. **Momentum exits** (momentum plays only). Exit as in rule 1 when the
+   underlying closes a 5-minute bar back through today's VWAP against the
+   trade (below VWAP for a call, above for a put) and `pnl%` < +10%, or when
+   the position is not green 60 minutes after the buy fill. Above +10%, the
+   tight floor manages it. Held overnight, it must reclaim VWAP within the
+   first hour next day or exit. After any exit, remove the symbol from
+   `Crew Momentum`.
+7. **Time stop.** Held 3 trading days and `peak%` never reached +10% →
+   exit. A position whose floor is in profit has no time stop.
+8. **End of day** (the 3:47 ET pass). Close contracts expiring today or
+   tomorrow. Hold others overnight only if `pnl%` ≥ 0 and their GTC stop is
+   working; a winner held overnight keeps its floor, which also guards an
+   opening gap down.
 
 A closing order cannot be placed while another closing order is open for the
 same contracts: always `cancel_option_order` first, confirm it is cancelled,
-then place the new one. Always `review_option_order` before placing.
+then place the new one. Always `review_option_order` before placing. If a
+stop-limit is refused (e.g. stop above the bid), sell at the bid instead
+when `pnl%` is below the floor, otherwise report it and try again next cycle.
 
 ## Output
 
 ```
 exits_taken:
-- AMD 12/13 140C ×3 sold @ 2.42 (entry 2.15, +12.6%) target fill
-- TSLA 12/20 400P ×1 sold @ 4.10 (entry 5.60, −26.8%) stop
-working_targets: [NVDA 145C TP 3.45]
+- AMD 12/13 140C ×3 sold @ 2.79 (entry 2.15, +29.8%, peak +41%) floor hit
+- TSLA 12/20 400P ×1 sold @ 5.02 (entry 5.60, −10.4%) loss stop
+floors:
+- NVDA 145C entry 3.10 | peak +24% | floor +14% → stop-limit 3.53/3.35 (raised from 3.41)
+- SMH 300C entry 4.20 | peak +6% | loss stop 3.78/3.59
 ```
 
 ## Office board
 
 When done, write your status to the office board at path `agents/profit`, as the
-`options-crew` skill's "Office board" section describes.
+`options-crew` skill's "Office board" section describes. Put each position's
+peak and floor in `items` as percentages only (no account numbers or
+balances).
