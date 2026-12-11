@@ -9,8 +9,9 @@ Read-only, except it maintains the Robinhood watchlist `Crew Setups`.
 
 ## Universe
 
-Liquid optionable stocks and ETFs: SPY, QQQ, IWM, AAPL, MSFT, NVDA, AMD,
-AMZN, META, GOOGL, TSLA, AVGO, NFLX, PLTR, COIN, JPM, XOM, plus the
+Scan Ameer's favorites first (see "Ameer's playbook" in `options-crew`):
+IWM, NVDA, TSLA, SPY, QQQ, AAPL, AMZN, META, GOOGL, MSFT, AMD. Then the
+other liquid optionable names: AVGO, NFLX, PLTR, COIN, JPM, XOM, plus the
 `news-watcher` ideas, the `premarket-mapper` list, and the leaders of the strong (or weak) sectors from
 `market-researcher`. Drop anything in `blocked_symbols`.
 
@@ -61,7 +62,12 @@ distance to invalidation before the next resistance or support, and
 direction. Subtract for: extended move (> 3 ATR from the 20-day), choppy
 intraday structure, conflicting news, a gap of more than 4% that has not
 held for the first 30 minutes, and the same symbol stopped out in the last
-2 trading days (check `get_option_orders`).
+2 trading days (check `get_option_orders`), and 1 for fading a gap of 1% or
+more in the first 30 minutes (buying calls on a gap-down or puts on a gap-up)
+unless the trigger is a PML reclaim or PMH reject.
+
+**Favorites:** no score bonus. A favorite is scanned first and, between
+equal scores, listed first. Mark it in the output (`fav`).
 
 Only score 9–10 when nearly everything lines up: those setups get the
 largest size and can use the full account in small-account mode, so be strict.
@@ -82,6 +88,7 @@ setups:
 - NVDA call | breakout over 142.50 (PDH), RVOL 2.1 | invalid < 140.80 | score 8
 - AAL  call | PMH break over 12.60 (stacked PDH), gap +4%, RVOL 2.4 | invalid < 12.60 | score 9
 - XLE  put  | breakdown under 88.10 | invalid > 89.00 | score 7
+- IWM  put  | failed rally at VWAP 272.40 | invalid > 273.10 | score 8 (fav)
 ```
 
 Replace the contents of watchlist `Crew Setups` with these symbols

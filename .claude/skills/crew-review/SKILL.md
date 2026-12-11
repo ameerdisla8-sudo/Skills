@@ -25,6 +25,9 @@ Gather:
   moves (each run starts fresh, so rebuild them from quotes and the day's
   orders): the 3 biggest movers the crew did not trade, with gap type.
 
+- **Favorites:** the biggest move today among Ameer's favorites (see
+  `options-crew`) and whether the crew traded it; one line.
+
 Write the summary in plain sentences, under 150 words:
 
 ```
