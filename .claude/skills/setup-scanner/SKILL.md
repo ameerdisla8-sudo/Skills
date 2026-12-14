@@ -71,8 +71,12 @@ equal scores, listed first. Mark it in the output (`fav`).
 
 Only score 9–10 when nearly everything lines up: those setups get the
 largest size and can use the full account in small-account mode, so be strict.
-A score of 8 is now tradable at up to 50% of buying power: give it only to a
+A score of 8 is tradable at up to 50% of buying power: give it only to a
 setup with a clear trigger, a clean invalidation and no conflicting news.
+Since 2026-12-14 a score of 7 is tradable too, at up to 30%: it still needs
+a clear trigger and a clean invalidation. Do not inflate a 6 to 7 to get a
+trade; say in the output whether a 7's trigger has fired yet (`fired` or
+`waiting`).
 
 Strong same-day moves against the trend (e.g. a sharp bounce in a downtrend)
 are the `momentum-watcher`'s job; do not stretch these trend scores to fit
@@ -80,14 +84,14 @@ them.
 
 ## Output
 
-Keep only setups scoring ≥ 7, best first, max 5 (8–10 are traded; 7 is
-listed for the record):
+Keep only setups scoring ≥ 7, best first, max 5 (all of 7–10 can be
+traded; a 7 only once its trigger has fired):
 
 ```
 setups:
 - NVDA call | breakout over 142.50 (PDH), RVOL 2.1 | invalid < 140.80 | score 8
 - AAL  call | PMH break over 12.60 (stacked PDH), gap +4%, RVOL 2.4 | invalid < 12.60 | score 9
-- XLE  put  | breakdown under 88.10 | invalid > 89.00 | score 7
+- XLE  put  | breakdown under 88.10 | invalid > 89.00 | score 7 (waiting)
 - IWM  put  | failed rally at VWAP 272.40 | invalid > 273.10 | score 8 (fav)
 ```
 

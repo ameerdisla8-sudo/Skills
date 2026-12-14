@@ -58,8 +58,10 @@ and `get_pnl_trade_history` if available. Work out:
    news, end of day.
 5. Hours of day and calls vs puts that worked best and worst.
 6. Trend setups vs momentum plays (momentum = bought at ~25% size with a
-   +10% target): count, win rate and average P/L of each, and score 8 vs
-   9–10 trend setups.
+   +10% target): count, win rate and average P/L of each, and score 7 vs
+   score 8 vs 9–10 trend setups. Score 7 trades started on 2026-12-14 on
+   trial: if they lose money or win under half the time over the week,
+   recommend putting the bar back to 8.
 7. Gap types missed most often this week (from the daily missed-mover lists,
    rebuilt from quotes if needed). A gap type missed 3+ days in the week is a
    candidate for one of the recommendations.
