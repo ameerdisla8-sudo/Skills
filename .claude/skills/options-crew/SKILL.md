@@ -110,7 +110,9 @@ where they differ:
   - At **+5%**: open no new positions for the rest of the day. Keep managing
     open ones; their trailing floors keep running, so the day can finish
     above +5%.
-- **Tight stop.** Close any position at **−10%** from its entry premium.
+- **Tight stop.** Close any position at **−10%** from its entry premium,
+  measured on the **mark** (the mid of bid and ask), not the bid (see
+  "Lessons from 2026-12-14" below). The −10% limit itself is unchanged.
 - The daily loss stop (one stopped-out trade, or −12% on the day) and the
   weekly loss stop still apply.
 
@@ -158,7 +160,7 @@ above $2,000, the normal table applies again.
 | Stop loss | close at -10% from entry premium (gains focus) |
 | Daily loss stop | one stopped-out trade, or -12% of start-of-day equity → no new entries today |
 | Weekly loss stop | -20% of start-of-week equity → no new entries until next Monday |
-| Contract filters | 7–21 DTE, delta 0.30–0.55, spread ≤ $0.05 or ≤ 10% of mid (whichever is wider), open interest ≥ 500 |
+| Contract filters | 7–21 DTE, delta 0.30–0.55 (a hard floor: 0.28 is out), spread ≤ $0.05 or ≤ 10% of mid (whichever is wider), open interest ≥ 500, and the **stop-room test** below |
 | Universe | add liquid lower-priced names whose near-the-money contracts fit the cap, e.g. SOFI, PLTR, HOOD, F, BAC, INTC, AAL, SNAP, RIVN, NU |
 
 Day-trade limits: the account is under $25,000, so Robinhood may still
@@ -170,6 +172,13 @@ expiry, and its stop order is placed the next trading day instead of
 right after the fill. If `review_option_order` returns a pattern-day-trade or
 day-trade-limit alert, do not place the order. For a stop or floor order,
 leave it for the next trading day; for a stop-loss exit, report it as an alert.
+
+**Keep the last day trade for the best setups (2026-12-14).** With **2**
+day trades already used in the last 5 trading days, only a score **8+**
+trend setup or momentum play may open; a score 7 waits. A stop-out on a
+score 7 opened at 2 used both lost money and spent the last day trade,
+leaving the next days able to open only overnight holds. Report the count
+and the date the oldest one drops out of the window in every cycle report.
 
 ### Ameer's playbook (learned from his own trades, 2026-12-11)
 
@@ -205,6 +214,29 @@ equity a score 7 can spend ~$60 (a contract up to $0.60), a score 8 ~$100 (a
 contract up to $1.00), a 9 ~$150 and a 10 ~$200: IWM, NVDA, AMD and far-out SPY/QQQ contracts usually fit; TSLA,
 META, MSFT, GOOGL, AMZN and AAPL often only fit on a 9–10. If nothing fits,
 the picker skips with "too expensive for account size".
+
+### Lessons from 2026-12-14 (BAC put, −12%)
+
+The crew bought a BAC 12/31 $43 put at $0.58 at 12:48 ET for a breakdown
+under Friday's low ($45.03) that had happened at about **10:30 ET**. By the
+buy BAC was already $44.32, 1.6% under the level and near its low of the
+day, right after SPY made its own low of the day. The put had already risen
+45% from Friday's close, had a delta of only −0.28 and a $0.04 spread
+(about 7% of its price), so the −10% stop sat just $0.06 (about 25 cents
+of BAC) below the fill while the setup's own invalidation was 70 cents
+away. A normal bounce (BAC 44.24 → 44.57) hit the stop. Three rules came
+out of it, owner's approval pending on 2026-12-14:
+
+1. **Fresh triggers only** (`setup-scanner`, `contract-picker`): a
+   break of a level is tradable while it is fresh, not hours later after
+   the move is spent.
+2. **Stop-room test and a mark-based stop** (`contract-picker`,
+   `profit-taker`): a contract is bought only if its −10% stop is at least
+   **2× its bid-ask spread** away (`entry × 0.10 ≥ 2 × (ask − bid)`), and
+   the −10% loss stop is judged on the **mark**, not the bid, so the spread
+   alone cannot stop a trade out. If nothing passes, skip: "spread too wide
+   for the stop".
+3. **Keep the last day trade** for score 8+ (see "Day-trade limits").
 
 Start-of-day and start-of-week equity: use `get_portfolio` total_value
 minus today's (or this week's) `get_realized_pnl` and the open positions'

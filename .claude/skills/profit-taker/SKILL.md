@@ -35,8 +35,11 @@ floor that only moves up (see "Let winners run" in `options-crew`).
 
 Then apply the first rule that matches:
 
-1. **Already through the floor.** `bid ≤ stop` and the stop order has not
-   filled (a fast drop, or no stop order was working) → cancel the open
+1. **Already through the floor.** The price is at or below `stop` and the
+   stop order has not filled. For the −10% loss stop, "price" is the
+   **mark** (mid), so a wide spread alone does not stop a trade out (since
+   2026-12-14); for a profit floor it is the bid. (A fast drop, or no stop
+   order was working.) → cancel the open
    closing order, sell at the bid (limit). If not filled within a minute,
    re-place at the new bid. This covers the −10% loss stop too.
 2. **Missing stop order.** No open sell-to-close order → place the GTC

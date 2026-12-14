@@ -78,6 +78,27 @@ a clear trigger and a clean invalidation. Do not inflate a 6 to 7 to get a
 trade; say in the output whether a 7's trigger has fired yet (`fired` or
 `waiting`).
 
+### Fresh triggers only (2026-12-14)
+
+A breakout or breakdown (prior-day, range or pre-market level) is a live
+trigger only while it is **fresh**:
+
+- the first 5-minute close through the level was **60 minutes ago or
+  less**, and
+- price is still within **0.75%** of the level (or half the stock's 14-day
+  ATR, whichever is larger), and
+- it is not sitting at a new low of the day for a put (high of the day for
+  a call) right after SPY or QQQ made one too; wait for the first bounce
+  to fail instead.
+
+Older or farther than that, the setup is `stale`: it can come back only as
+a **retest**, when price returns to the broken level (or VWAP), is
+rejected there and turns away again on a 5-minute close; the retest is
+then the fresh trigger and the invalidation sits just beyond the retest
+high (put) or low (call). Mark each trend setup `fresh`, `retest` or
+`stale` in the output. A `stale` setup is never bought, whatever its
+score.
+
 Strong same-day moves against the trend (e.g. a sharp bounce in a downtrend)
 are the `momentum-watcher`'s job; do not stretch these trend scores to fit
 them.
@@ -91,7 +112,8 @@ traded; a 7 only once its trigger has fired):
 setups:
 - NVDA call | breakout over 142.50 (PDH), RVOL 2.1 | invalid < 140.80 | score 8
 - AAL  call | PMH break over 12.60 (stacked PDH), gap +4%, RVOL 2.4 | invalid < 12.60 | score 9
-- XLE  put  | breakdown under 88.10 | invalid > 89.00 | score 7 (waiting)
+- XLE  put  | breakdown under 88.10, broke 11:05 | invalid > 89.00 | score 7 (waiting)
+- BAC  put  | breakdown under 45.03, broke 10:30, now −1.6% | invalid > 45.03 | score 7 (stale, wait for retest)
 - IWM  put  | failed rally at VWAP 272.40 | invalid > 273.10 | score 8 (fav)
 ```
 

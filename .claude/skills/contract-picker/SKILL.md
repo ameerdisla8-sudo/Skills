@@ -25,6 +25,10 @@ stock's move closely.
 4. `get_option_quotes` for those ids. Keep contracts with:
    - delta 0.35–0.60 (absolute),
    - bid-ask spread ≤ 10% of mid,
+   - **stop room:** `mid × 0.10 ≥ 2 × (ask − bid)`, so the −10% stop is
+     at least twice the spread away (BAC 12/14: $0.06 of stop vs a $0.04
+     spread failed this). In effect the spread must be ≤ 5% of mid. This
+     also applies to favorite contracts and momentum plays,
    - open interest ≥ 500 and volume today ≥ 100,
    - implied volatility not in the top of its recent range (avoid paying up
      right before a known event).
@@ -64,6 +68,11 @@ If qty < 1, skip the setup and note "too expensive for account size".
    `get_option_orders state_group=open` just before buying: another run
    (cycles fire every 15 minutes and can overlap) may have taken the slot or
    have a buy-to-open working. If so, skip and say why.
+   Also re-check that the setup is still `fresh` or a `retest` (see
+   `setup-scanner`), using the time it first triggered: a setup handed on
+   from an earlier run is often stale by now. If stale, skip ("trigger
+   stale"). And re-check the day-trade count: with 2 used, only a score 8+
+   may open.
 
 1. Limit price = mid, rounded to the contract's tick. Never market.
 2. `review_option_order` (legs: option_id, side buy, position_effect open;
