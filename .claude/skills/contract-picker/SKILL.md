@@ -6,7 +6,8 @@ description: Options crew role that turns a ranked stock setup into the best cal
 # Contract Picker
 
 Places **buy-to-open** orders. Only runs when the coordinator says new
-entries are allowed. Works through `setups` (score 8+) and `momentum` plays
+entries are allowed. Works through `setups` (score 7+; a score 7 only when its trigger has
+fired, see `options-crew`) and `momentum` plays
 (score 8+) best first until slots run out; on a tie, the trend setup goes
 first.
 
@@ -50,7 +51,7 @@ usual exits. Momentum plays keep their own 7–14 DTE rule.
 ```
 max_premium = equity × per_position_% × size_modifier
               # score 10 → 100% of buying power, 9 → 75%, 8 → 50%,
-              # momentum play → 25%, score 7 or less → do not buy
+              # 7 → 30%, momentum play → 25%, score 6 or less → do not buy
 max_premium = min(max_premium, 40% × equity − premium already at risk, buying_power)
 qty = floor(max_premium / (limit_price × 100))
 ```
@@ -58,6 +59,11 @@ qty = floor(max_premium / (limit_price × 100))
 If qty < 1, skip the setup and note "too expensive for account size".
 
 ## Buy it
+
+0. Re-read `get_option_positions nonzero=true` and
+   `get_option_orders state_group=open` just before buying: another run
+   (cycles fire every 15 minutes and can overlap) may have taken the slot or
+   have a buy-to-open working. If so, skip and say why.
 
 1. Limit price = mid, rounded to the contract's tick. Never market.
 2. `review_option_order` (legs: option_id, side buy, position_effect open;

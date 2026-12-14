@@ -83,12 +83,17 @@ entries_taken:   [...]
 These rules apply in every mode and override the tables above and below
 where they differ:
 
-- **Score 8 and up (owner's change, 2026-12-11).** Open a new trend
-  position on a setup scoring **8, 9 or 10**. Anything scoring 7 or less is
-  skipped, not shrunk.
+- **Score 7 and up (owner's change, 2026-12-14; was 8 and up).** Open a new
+  trend position on a setup scoring **7, 8, 9 or 10**. Anything scoring 6 or
+  less is skipped, not shrunk. A score 7 is bought only once its trigger has
+  actually fired (price through the level, not just near it), with a clean
+  invalidation, no conflicting news and not against `market_regime` (a
+  choppy regime is fine). The owner will put the bar back to 8 if score 7
+  trades go badly; `crew-review` tracks them separately for that.
 - **Size by score.** Score 10: up to **100%** of buying power. Score 9: up to
-  **75%**. Score 8: up to **50%**. Buy as many contracts as fit inside that
-  amount; do not stop at 1 contract when more fit.
+  **75%**. Score 8: up to **50%**. Score 7: up to **30%**. Buy as many
+  contracts as fit inside that amount; do not stop at 1 contract when more
+  fit.
 - **Momentum plays (owner's change, 2026-12-11).** A `momentum-watcher`
   play scoring **8+** may be opened even against `market_regime` and the
   daily trend, at up to **25%** of buying power, with a tighter trailing
@@ -100,7 +105,7 @@ where they differ:
 - **Daily profit lock (owner's change, 2026-12-11: raised from +3% to +5%).**
   Day P/L = realized plus open P/L vs start-of-day equity.
   - From **+3%** to **+5%**: keep trading, but only score **9–10** trend
-    setups (no score 8, no momentum plays), so a good day is not given back
+    setups (no score 7 or 8, no momentum plays), so a good day is not given back
     on weaker trades.
   - At **+5%**: open no new positions for the rest of the day. Keep managing
     open ones; their trailing floors keep running, so the day can finish
@@ -134,8 +139,8 @@ never moved down.
   lowered, except when a position is closed for another reason (invalidation,
   news, time, end of day).
 
-Accepted trade-off: the crew checks once an hour, so a contract that spikes
-and fades between two checks is only protected by the last floor that was
+Accepted trade-off: the crew checks every 15 minutes (see "Cycle cadence"),
+so a contract that spikes and fades between two checks is only protected by the last floor that was
 set, and a fast drop can fill below the stop-limit or skip it (then
 `profit-taker` sells at the bid on its next check).
 
@@ -147,7 +152,7 @@ above $2,000, the normal table applies again.
 
 | Limit | Small-account value |
 |-------|---------------------|
-| Max premium per new position | 50% of buying power for a score 8 setup, 75% for a score 9, 100% for a score 10; 25% for a momentum play. One contract can cost up to the cap. |
+| Max premium per new position | 30% of buying power for a score 7 setup, 50% for a score 8, 75% for a score 9, 100% for a score 10; 25% for a momentum play. One contract can cost up to the cap. |
 | Max open positions | 1 |
 | Max new entries per day | no cap (same as above) |
 | Stop loss | close at -10% from entry premium (gains focus) |
@@ -196,8 +201,8 @@ not remove symbols from it, the owner curates it).
 For favorites, the favorite contract option may replace the contract-filter rows
 (DTE and delta) in the tables above. All other risk limits still apply unchanged (−10% stop, daily and weekly
 stops, one position in small-account mode, day-trade count). At ~$200
-equity a score 8 can spend ~$100 (a contract up to $1.00), a 9 ~$150 and a
-10 ~$200: IWM, NVDA, AMD and far-out SPY/QQQ contracts usually fit; TSLA,
+equity a score 7 can spend ~$60 (a contract up to $0.60), a score 8 ~$100 (a
+contract up to $1.00), a 9 ~$150 and a 10 ~$200: IWM, NVDA, AMD and far-out SPY/QQQ contracts usually fit; TSLA,
 META, MSFT, GOOGL, AMZN and AAPL often only fit on a 9–10. If nothing fits,
 the picker skips with "too expensive for account size".
 
@@ -207,6 +212,34 @@ unrealized change. When in doubt, use the more conservative number.
 
 The 10%-per-week goal is a target, not a promise. Never raise size, skip a
 stop, or average down to chase it.
+
+## Cycle cadence: full cycles and watch cycles (owner's change, 2026-12-14)
+
+The owner wants the crew watching the market all session, not once an hour.
+Scheduled runs fire every 15 minutes on weekdays:
+
+- **Full cycle** at :33 past each hour (9:33–15:33 ET): every step below.
+- **Watch cycle** at :48, :03 and :18 (9:48–15:18 ET): a lighter pass that
+  looks for triggers firing between full cycles and manages open positions.
+  Run the cycle steps below with these changes:
+  - Step 3: `news-watcher` only checks headlines and the macro calendar for
+    open positions and for any symbol about to be bought; `market-researcher`
+    only sets `market_regime` from SPY and QQQ (price vs VWAP, vs prior
+    close, last 30 min). `premarket-mapper` recomputes PMH/PML state for the
+    `Crew Premarket` symbols only.
+  - Step 6: `setup-scanner` scans only the `Ameer Favorites`, `Crew Setups`,
+    `Crew Premarket` and `Crew Momentum` watchlists plus the top 10 movers
+    from one `run_scan`; `momentum-watcher` runs as usual; skip
+    `gap-checker`.
+  - Same entry bar, sizes and risk limits as a full cycle.
+  - Office board: update only the roles that ran.
+
+**Runs can overlap** (a slow full cycle and the next watch cycle). Before
+any buy, `contract-picker` re-reads positions and open orders; before
+replacing a stop, `profit-taker` re-reads open orders. If another run
+already holds the slot or has a buy-to-open order working, do not open;
+never cancel or replace an order placed in the last 5 minutes by another
+run unless it is a loss-stop fix.
 
 ## Cycle steps
 
